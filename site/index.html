@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A map of ML and biomedical AI PhD programmes, labs, deadlines and conferences in Germany and Europe.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>PhD Map</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>PhD Map</h1>
+  <p id="status" role="status">Loading data…</p>
+  <div class="seg" role="group" aria-label="Region">
+    <button data-region="de" aria-pressed="false">Germany</button>
+    <button data-region="europe" aria-pressed="true">Europe</button>
+    <button data-region="all" aria-pressed="false">All</button>
+  </div>
+  <div class="seg" role="group" aria-label="Projection">
+    <button data-view="2d" aria-pressed="true">2D</button>
+    <button data-view="3d" aria-pressed="false">3D</button>
+  </div>
+</header>
+<main>
+  <aside id="left">
+    <h2>Layers</h2>
+    <div id="layers"></div>
+    <h2>Before you apply</h2>
+    <p>Open the source link and check the date. Calls change without notice.</p>
+    <p>"Search excerpt" means only an excerpt of the official page, returned by web search, was read.</p>
+    <p>This is a partial list, not a survey of every lab.</p>
+  </aside>
+  <section id="mapwrap">
+    <canvas id="map" tabindex="0" aria-label="World map. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
+    <div id="tip" hidden></div>
+    <div class="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="reset" aria-label="Reset view">⟲</button>
+    </div>
+  </section>
+  <aside id="right">
+    <div class="tabs" role="group" aria-label="List">
+      <button data-tab="programmes" aria-pressed="true">PhD calls</button>
+      <button data-tab="deadlines" aria-pressed="false">Deadlines</button>
+      <button data-tab="labs" aria-pressed="false">Labs</button>
+      <button data-tab="conferences" aria-pressed="false">Conferences</button>
+    </div>
+    <ol id="feed"></ol>
+  </aside>
+</main>
+<footer>Each entry links to its source and shows when it was checked. Markers are city-level. Borders: Natural Earth.</footer>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

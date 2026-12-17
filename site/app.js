@@ -1,0 +1,299 @@
+"use strict";
+
+const LAYERS = {
+  programme:  { label: "PhD programmes", color: "#5ec8ff", on: true },
+  position:   { label: "Single positions", color: "#6fdc8c", on: true },
+  lab:        { label: "Labs", color: "#c68cff", on: true },
+  conference: { label: "Conferences", color: "#ffb454", on: true },
+};
+const HOME = { de: { center: [10.4, 50.8], zoom: 9 }, europe: { center: [8, 50], zoom: 4.2 }, all: { center: [0, 0], zoom: 1 } };
+const REGION_ORDER = { de: 0, eu: 1, other: 2 };
+
+const state = { region: "europe", view: "2d", tab: "programmes", items: [], selected: null };
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+const tip = document.getElementById("tip");
+const $ = (id) => document.getElementById(id);
+
+let width = 0, height = 0, zoom = HOME.europe.zoom, center = [...HOME.europe.center], frame = 0;
+let land = null, borders = null, coarse = null, dots = [];
+let movingUntil = 0, settle = 0;
+
+const projection = () => {
+  if (state.view === "3d") {
+    return d3.geoOrthographic().scale((Math.min(width, height) / 2 - 16) * zoom)
+      .rotate([-center[0], -center[1]]).translate([width / 2, height / 2]).clipAngle(90);
+  }
+  const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
+  const scale = base.scale() * zoom;
+  // Longitude is a rotation so the flat map wraps; latitude is a vertical pan.
+  const p = d3.geoNaturalEarth1().scale(scale).rotate([-center[0], 0]).translate([width / 2, height / 2]);
+  const y = p([center[0], center[1]])[1];
+  return p.translate([width / 2, height - y]);
+};
+
+function draw() {
+  frame = 0;
+  if (!width || !height) return;
+  const proj = projection();
+  const path = d3.geoPath(proj, ctx);
+  const ratio = window.devicePixelRatio || 1;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const fill = (shape, color) => { ctx.beginPath(); path(shape); ctx.fillStyle = color; ctx.fill(); };
+  const stroke = (shape, color, w) => { ctx.beginPath(); path(shape); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
+
+  fill({ type: "Sphere" }, "#0f1a27");
+  stroke(d3.geoGraticule10(), "#1a2838", 0.5);
+  const moving = performance.now() < movingUntil && coarse;
+  if (moving) fill(coarse, "#25364a");
+  else if (land) { fill(land, "#25364a"); stroke(borders, "#3b5069", 0.6); }
+  stroke({ type: "Sphere" }, "#35495f", 1);
+
+  dots = [];
+  const facing = (lonlat) => state.view === "2d" || d3.geoDistance(lonlat, center) < Math.PI / 2;
+  const seen = new Map();
+  for (const item of shown()) {
+    if (item.lon == null || !facing([item.lon, item.lat])) continue;
+    let [x, y] = proj([item.lon, item.lat]);
+    // Entries in the same city are fanned out so each stays clickable.
+    const n = seen.get(item.city) || 0;
+    seen.set(item.city, n + 1);
+    x += n * 9;
+    if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, 2 * Math.PI);
+    ctx.fillStyle = LAYERS[item.type].color + "d9";
+    ctx.fill();
+    dots.push({ x, y, r: 6, item });
+  }
+  const sel = state.selected && dots.find((d) => d.item === state.selected);
+  if (sel) {
+    ctx.beginPath();
+    ctx.arc(sel.x, sel.y, sel.r + 5, 0, 2 * Math.PI);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
+
+// Draw a lighter outline during drag and zoom, then the detailed one once still.
+function interact() {
+  movingUntil = performance.now() + 180;
+  clearTimeout(settle);
+  settle = setTimeout(redraw, 220);
+  redraw();
+}
+
+// ---------- interaction ----------
+
+function move(dx, dy) {
+  const k = 180 / (Math.PI * projection().scale());
+  const lon = ((center[0] - dx * k + 540) % 360) - 180;
+  const lat = Math.max(-85, Math.min(85, center[1] + dy * k));
+  center = [lon, lat];
+  interact();
+}
+
+function setZoom(z) { zoom = Math.max(0.7, Math.min(30, z)); interact(); }
+
+const pointers = new Map();
+let pinch = 0, travelled = 0;
+const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+const hit = ([x, y]) => {
+  for (let i = dots.length - 1; i >= 0; i--) {
+    if (Math.hypot(dots[i].x - x, dots[i].y - y) <= Math.max(6, dots[i].r + 2)) return dots[i];
+  }
+  return null;
+};
+
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, local(e));
+  travelled = 0;
+  pinch = 0;
+});
+canvas.addEventListener("pointermove", (e) => {
+  const now = local(e);
+  const before = pointers.get(e.pointerId);
+  if (!before) return showTip(hit(now), now);
+  pointers.set(e.pointerId, now);
+  tip.hidden = true;
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) setZoom(zoom * d / pinch);
+    pinch = d;
+    travelled += 10;
+  } else {
+    travelled += Math.abs(now[0] - before[0]) + Math.abs(now[1] - before[1]);
+    move(now[0] - before[0], now[1] - before[1]);
+  }
+});
+function release(e) {
+  const had = pointers.delete(e.pointerId);
+  pinch = 0;
+  if (!had || e.type === "pointercancel" || travelled > 6) return;
+  const found = hit(local(e));
+  showTip(found, local(e));
+  state.selected = found ? found.item : null;
+  if (found) { state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes"; renderFeed(); }
+  redraw();
+}
+canvas.addEventListener("pointerup", release);
+canvas.addEventListener("pointercancel", release);
+canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+canvas.addEventListener("keydown", (e) => {
+  const step = 40;
+  const actions = {
+    ArrowLeft: () => move(step, 0), ArrowRight: () => move(-step, 0),
+    ArrowUp: () => move(0, step), ArrowDown: () => move(0, -step),
+    "+": () => setZoom(zoom * 1.3), "=": () => setZoom(zoom * 1.3), "-": () => setZoom(zoom / 1.3),
+  };
+  if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
+});
+
+function showTip(dot, [x, y]) {
+  if (!dot) { tip.hidden = true; return; }
+  tip.textContent = dot.item.name;
+  tip.hidden = false;
+  tip.style.left = Math.max(0, Math.min(x + 12, width - tip.offsetWidth - 4)) + "px";
+  tip.style.top = Math.max(0, Math.min(y + 12, height - tip.offsetHeight - 4)) + "px";
+}
+
+// ---------- panels ----------
+
+function el(tag, text, attrs = {}) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+const shown = () => state.items.filter((i) => LAYERS[i.type].on && inRegion(i, state.region));
+
+const day = (date, monthOnly) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB",
+  { day: monthOnly ? undefined : "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+function renderLayers() {
+  $("layers").replaceChildren(...Object.entries(LAYERS).map(([key, layer]) => {
+    const label = el("label", null, { class: "layer" });
+    const input = el("input", null, { type: "checkbox", id: "layer-" + key });
+    input.checked = layer.on;
+    input.addEventListener("change", () => { layer.on = input.checked; renderFeed(); redraw(); });
+    const dot = el("span", null, { class: "dot" });
+    dot.style.background = layer.color;
+    const count = state.items.filter((i) => i.type === key && inRegion(i, state.region)).length;
+    label.append(input, dot, el("span", layer.label), el("span", String(count), { class: "n" }));
+    return label;
+  }));
+}
+
+function feedRows() {
+  const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
+  if (state.tab === "deadlines") return upcoming(items, Date.now());
+  const types = { programmes: ["programme", "position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
+  const rank = { open: 0, unknown: 1, closed: 2 };
+  return items.filter((i) => types.includes(i.type))
+    .sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())])
+    .map((item) => ({ item }));
+}
+
+const STATUS_TEXT = { open: "open", closed: "closed", unknown: "not stated" };
+
+function renderFeed() {
+  for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === state.tab);
+  let selectedNode = null;
+  const nodes = feedRows().map(({ item, date, what }) => {
+    const li = el("li");
+    li.append(el("a", item.name, { href: item.source, target: "_blank", rel: "noopener noreferrer" }));
+    if (date) li.append(el("p", `${what}: ${day(date, item.month_only)}`));
+    else {
+      if (item.start) li.append(el("p", `${day(item.start)} to ${day(item.end)}`));
+      if (item.deadline) li.append(el("p", `${item.deadline_label}: ${day(item.deadline)}`));
+      li.append(el("p", item.note));
+    }
+    const status = statusOf(item, Date.now());
+    const meta = el("div", null, { class: "meta" });
+    const label = item.type === "conference" ? "submissions " + STATUS_TEXT[status] : STATUS_TEXT[status];
+    meta.append(el("span", label, { class: "badge " + status }), el("span", item.city),
+      el("span", `checked ${day(item.checked)}, ${item.via}`));
+    if (item.lon != null) {
+      const button = el("button", "Show", { "aria-label": "Show on map: " + item.name });
+      button.addEventListener("click", () => {
+        state.selected = item;
+        center = [item.lon, item.lat];
+        zoom = Math.max(zoom, 6);
+        renderFeed();
+        redraw();
+      });
+      meta.append(button);
+    }
+    li.append(meta);
+    if (item === state.selected) { li.className = "sel"; selectedNode = li; }
+    return li;
+  });
+  if (!nodes.length) nodes.push(el("li", "Nothing to show for this selection."));
+  $("feed").replaceChildren(...nodes);
+  selectedNode?.scrollIntoView({ block: "nearest" });
+}
+
+// ---------- start ----------
+
+function goHome() {
+  ({ zoom } = HOME[state.region]);
+  center = [...HOME[state.region].center];
+  if (state.view === "3d") zoom = Math.max(1, zoom / 2);
+  state.selected = null;
+  renderLayers(); renderFeed(); redraw();
+}
+for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
+  for (const b of document.querySelectorAll(`[data-${attr}]`)) {
+    b.addEventListener("click", () => {
+      state[key] = b.dataset[attr];
+      for (const o of document.querySelectorAll(`[data-${attr}]`)) o.setAttribute("aria-pressed", o === b);
+      goHome();
+    });
+  }
+}
+for (const b of document.querySelectorAll("[data-tab]")) {
+  b.addEventListener("click", () => { state.tab = b.dataset.tab; renderFeed(); });
+}
+$("zin").addEventListener("click", () => setZoom(zoom * 1.4));
+$("zout").addEventListener("click", () => setZoom(zoom / 1.4));
+$("reset").addEventListener("click", goHome);
+
+async function getJSON(url) {
+  const response = await fetch(url, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  return response.json();
+}
+
+new ResizeObserver(([entry]) => {
+  const ratio = window.devicePixelRatio || 1;
+  width = entry.contentRect.width;
+  height = entry.contentRect.height;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  redraw();
+}).observe($("mapwrap"));
+
+getJSON("vendor/countries-110m.json").then((t) => { coarse = topojson.merge(t, t.objects.countries.geometries); }).catch(() => {});
+
+getJSON("vendor/countries-50m.json").then((topology) => {
+  const countries = topology.objects.countries;
+  land = topojson.merge(topology, countries.geometries);
+  borders = topojson.mesh(topology, countries, (a, b) => a !== b);
+  redraw();
+}).catch(() => { $("status").textContent = "The map outline could not be loaded."; });
+
+getJSON("data/entries.json").then((items) => {
+  state.items = items;
+  const latest = items.map((i) => i.checked).sort().pop();
+  $("status").textContent = `${items.length} entries · last checked ${day(latest)}`;
+  renderLayers(); renderFeed(); redraw();
+}).catch(() => { $("status").textContent = "The entries could not be loaded."; });
