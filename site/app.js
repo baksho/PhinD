@@ -258,24 +258,39 @@ for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
     b.addEventListener("click", () => {
       state[key] = b.dataset[attr];
       for (const o of document.querySelectorAll(`[data-${attr}]`)) o.setAttribute("aria-pressed", o === b);
-      glide(b.parentElement);
+      glide(b.parentElement, true);
       goHome();
     });
   }
 }
 
-// Slide the highlight under the pressed option of a joined toggle.
-function glide(seg) {
+// "Tap pill glide": the edge facing the target runs ahead, the other one follows, so the
+// pill stretches, overshoots a little and settles. Progress of each edge per 1/30 s.
+const LEAD  = [0, .1, .31, .54, .75, .92, 1.03, 1.08, 1.09, 1.1, 1.09, 1.08, 1.06, 1.03, 1.01, 1, .99, .99, .99, 1, 1, 1, 1, 1, 1, 1, 1];
+const TRAIL = [0, .06, .15, .3, .43, .57, .7, .81, .86, .91, .97, 1.03, 1.05, 1.07, 1.08, 1.08, 1.07, 1.06, 1.055, 1.05, 1.04, 1.03, 1.02, 1.01, 1.005, 1, 1];
+const MAX_OVERSHOOT = 10; // px, so a long jump does not fly out of the track
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function glide(seg, animate) {
   const on = seg.querySelector('[aria-pressed="true"]');
   const pill = seg.querySelector(".pill");
+  // Read the position before cancelling, so a tap during a glide continues from there.
+  const from = { l: pill.offsetLeft, r: pill.offsetLeft + pill.offsetWidth };
+  const to = { l: on.offsetLeft, r: on.offsetLeft + on.offsetWidth };
+  pill.getAnimations().forEach((a) => a.cancel());
+  pill.style.left = to.l + "px";
   pill.style.width = on.offsetWidth + "px";
-  pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  if (!animate || calm.matches) return;
+  const right = to.l + to.r > from.l + from.r;
+  const edge = (a, b, p) => p <= 1 ? a + (b - a) * p : b + Math.sign(b - a) * Math.min(Math.abs(b - a) * (p - 1), MAX_OVERSHOOT);
+  const frames = LEAD.map((lead, i) => {
+    const l = edge(from.l, to.l, right ? TRAIL[i] : lead);
+    const r = edge(from.r, to.r, right ? lead : TRAIL[i]);
+    return { left: l + "px", width: r - l + "px" };
+  });
+  pill.animate(frames, { duration: (LEAD.length - 1) * 1000 / 30, easing: "linear" });
 }
-for (const seg of document.querySelectorAll(".seg")) {
-  new ResizeObserver(() => glide(seg)).observe(seg);
-  // Animate only after the first placement, so nothing slides in on page load.
-  requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready")));
-}
+for (const seg of document.querySelectorAll(".seg")) new ResizeObserver(() => glide(seg, false)).observe(seg);
 for (const b of document.querySelectorAll("[data-tab]")) {
   b.addEventListener("click", () => { state.tab = b.dataset.tab; renderFeed(); });
 }
