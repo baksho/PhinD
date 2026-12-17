@@ -29,3 +29,7 @@ python -m http.server -d site 8000
 **Actions → Test and deploy**.
 
 Borders are from Natural Earth via `world-atlas`. Vendored library licences are in `site/vendor/`.
+
+## Contributors
+
+- Suvinava ([@baksho](https://github.com/baksho))
