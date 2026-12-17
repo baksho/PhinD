@@ -351,14 +351,10 @@ function applySearch() {
   renderLayers(); renderFeed(); redraw();
 }
 
-// The bar grows to the left of the region buttons; with no room there, it takes their place.
+// The bar starts above the first region label and grows to the right, as far as the region buttons reach.
 function openSearch() {
-  const row = searchBox.parentElement, seg = row.querySelector(".seg");
-  const room = row.clientWidth - seg.offsetWidth - 8;
-  const covers = room < 250;
-  searchBox.style.setProperty("--sw", Math.min(covers ? row.clientWidth : room, 360) + "px");
-  searchBox.style.setProperty("--shift", covers ? seg.offsetWidth + 8 + "px" : "0px");
-  searchBox.parentElement.classList.toggle("covering", covers);
+  const room = searchBox.parentElement.clientWidth - parseFloat(getComputedStyle(searchBox).marginLeft);
+  searchBox.style.setProperty("--sw", Math.min(room, 360) + "px");
   searchBox.classList.add("open");
   $("sbtn").setAttribute("aria-expanded", "true");
   qInput.tabIndex = qScope.tabIndex = 0;
@@ -367,7 +363,6 @@ function openSearch() {
 function closeSearch(clear) {
   if (clear && (qInput.value || qScope.value !== "all")) { qInput.value = ""; applySearch(); }
   searchBox.classList.remove("open");
-  searchBox.parentElement.classList.remove("covering");
   $("sbtn").setAttribute("aria-expanded", "false");
   qInput.tabIndex = qScope.tabIndex = -1;
 }
