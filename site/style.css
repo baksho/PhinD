@@ -76,8 +76,30 @@ h1 span { margin-left: 8px; font-size: 12px; font-weight: 400; opacity: .65; }
 .mapctl button::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .mapctl .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: #34495f; box-shadow: 0 1px 2px #0008, 0 2px 8px #0006; }
 @container (max-width: 540px) { .mapctl button { padding: 5px 7px; font-size: 11px; } }
-@container (max-width: 380px) { .mapctl button { padding: 5px 4px; font-size: 10px; } }
+@container (max-width: 440px) { .mapctl button { padding: 5px 4px; font-size: 10px; } }
 
 /* the country picked on the map; click to clear */
 #picked { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 60px); border-radius: 999px; padding: 5px 13px; color: var(--accent); font-weight: 700; border-color: var(--accent); }
 #picked[hidden] { display: none; }
+
+/* search: a round button that grows sideways into a bar, left of the region buttons */
+.mapctl .toprow { display: flex; justify-content: flex-end; gap: 8px; width: 100%; height: 34px; }
+.mapctl .toprow .seg { flex: none; height: 34px; transition: opacity .2s; }
+.mapctl .seg button { height: 28px; padding-top: 0; padding-bottom: 0; }
+.search { position: relative; flex: none; width: 34px; height: 34px; border-radius: 999px; background: #1a2533; overflow: hidden; pointer-events: auto;
+  box-shadow: inset 0 0 0 1px transparent; transform: translateX(0);
+  transition: width .38s cubic-bezier(.22, 1, .36, 1), transform .38s cubic-bezier(.22, 1, .36, 1), box-shadow .2s, background .2s; z-index: 2; }
+.search.open { width: var(--sw); transform: translateX(var(--shift)); box-shadow: inset 0 0 0 1px #35495f, 0 2px 10px #0006; background: #151f2c; }
+.search:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 2px 10px #0006; }
+.covering .seg { opacity: 0; pointer-events: none; }
+.sbtn { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--dim); }
+.sbtn:hover, .search.open .sbtn { color: var(--accent); }
+.sfield { position: absolute; left: 34px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .15s; min-width: 0; }
+.search.open .sfield { opacity: 1; transition: opacity .22s .14s; }
+.sfield input { flex: 1 1 auto; min-width: 0; width: 0; background: transparent; border: 0; padding: 0; color: var(--text); font: inherit; }
+.sfield input:focus-visible { outline: none; }
+.sfield input::placeholder { color: var(--dim); }
+.sfield .in { flex: none; color: var(--dim); }
+.sfield select { flex: none; font: inherit; color: var(--accent); font-weight: 700; background: #1a2533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235ec8ff'/%3E%3C/svg%3E") no-repeat right 7px center; appearance: none; border: 1px solid #35495f; border-radius: 999px; padding: 2px 22px 2px 9px; cursor: pointer; }
+.sfield select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .search, .sfield { transition: none; } }

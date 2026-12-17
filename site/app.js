@@ -9,7 +9,7 @@ const LAYERS = {
 const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
-const state = { region: "all", country: null, view: "3d", tab: "programmes", items: [], selected: null };
+const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null };
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 const tip = document.getElementById("tip");
@@ -162,7 +162,7 @@ canvas.addEventListener("pointermove", (e) => {
     if (under !== hover) { hover = under; redraw(); }
     canvas.style.cursor = dot || under ? "pointer" : "";
     if (under) {
-      const n = state.items.filter((i) => LAYERS[i.type].on && i.country === under.properties.name).length;
+      const n = state.items.filter((i) => LAYERS[i.type].on && inSearch(i) && i.country === under.properties.name).length;
       return showTip(`${under.properties.name}: ${n} ${n === 1 ? "entry" : "entries"}`, now);
     }
     return showTip(dot && dot.item.name, now);
@@ -228,7 +228,17 @@ function el(tag, text, attrs = {}) {
 
 // A country picked on the map takes the place of the region filter.
 const inScope = (i) => state.country ? i.country === state.country : inRegion(i, state.region);
-const shown = () => state.items.filter((i) => LAYERS[i.type].on && inScope(i));
+const SCOPES = { calls: ["programme", "position"], labs: ["lab"], conferences: ["conference"] };
+// Search: every word must appear in the name, city, country or note, within the chosen kind.
+function inSearch(i) {
+  const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  if (state.scope !== "all" && !SCOPES[state.scope].includes(i.type)) return false;
+  const text = [i.name, i.city, i.country, i.note].join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+const visible = (i) => inScope(i) && inSearch(i);
+const shown = () => state.items.filter((i) => LAYERS[i.type].on && visible(i));
 
 const day = (date, monthOnly) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB",
   { day: monthOnly ? undefined : "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -241,7 +251,7 @@ function renderLayers() {
     input.addEventListener("change", () => { layer.on = input.checked; renderFeed(); redraw(); });
     const dot = el("span", null, { class: "dot" });
     dot.style.background = layer.color;
-    const count = state.items.filter((i) => i.type === key && inScope(i)).length;
+    const count = state.items.filter((i) => i.type === key && visible(i)).length;
     label.append(input, dot, el("span", layer.label), el("span", String(count), { class: "n" }));
     return label;
   }));
@@ -292,7 +302,7 @@ function renderFeed() {
     if (item === state.selected) { li.className = "sel"; selectedNode = li; }
     return li;
   });
-  if (!nodes.length) nodes.push(el("li", state.country ? `Nothing in this list for ${state.country}.` : "Nothing to show for this selection."));
+  if (!nodes.length) nodes.push(el("li", state.query.trim() ? `No matches for "${state.query.trim()}".` : state.country ? `Nothing in this list for ${state.country}.` : "Nothing to show for this selection."));
   $("feed").replaceChildren(...nodes);
   selectedNode?.scrollIntoView({ block: "nearest" });
 }
@@ -320,6 +330,55 @@ for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
     });
   }
 }
+
+// ---------- search ----------
+
+const searchBox = $("search"), qInput = $("q"), qScope = $("qscope");
+const TAB_OF = { calls: "programmes", labs: "labs", conferences: "conferences" };
+
+// After a change, show the list the matches are in.
+function applySearch() {
+  state.query = qInput.value;
+  state.scope = qScope.value;
+  if (state.query.trim()) {
+    if (state.scope !== "all") state.tab = TAB_OF[state.scope];
+    else if (state.tab !== "deadlines" && !feedRows().length) {
+      const hold = state.tab;
+      state.tab = Object.values(TAB_OF).find((t) => { state.tab = t; return feedRows().length; }) || hold;
+    }
+  }
+  state.selected = state.selected && visible(state.selected) ? state.selected : null;
+  renderLayers(); renderFeed(); redraw();
+}
+
+// The bar grows to the left of the region buttons; with no room there, it takes their place.
+function openSearch() {
+  const row = searchBox.parentElement, seg = row.querySelector(".seg");
+  const room = row.clientWidth - seg.offsetWidth - 8;
+  const covers = room < 250;
+  searchBox.style.setProperty("--sw", Math.min(covers ? row.clientWidth : room, 360) + "px");
+  searchBox.style.setProperty("--shift", covers ? seg.offsetWidth + 8 + "px" : "0px");
+  searchBox.parentElement.classList.toggle("covering", covers);
+  searchBox.classList.add("open");
+  $("sbtn").setAttribute("aria-expanded", "true");
+  qInput.tabIndex = qScope.tabIndex = 0;
+  setTimeout(() => qInput.focus({ preventScroll: true }), calm.matches ? 0 : 120);
+}
+function closeSearch(clear) {
+  if (clear && (qInput.value || qScope.value !== "all")) { qInput.value = ""; applySearch(); }
+  searchBox.classList.remove("open");
+  searchBox.parentElement.classList.remove("covering");
+  $("sbtn").setAttribute("aria-expanded", "false");
+  qInput.tabIndex = qScope.tabIndex = -1;
+}
+$("sbtn").addEventListener("click", () => searchBox.classList.contains("open") ? closeSearch(true) : openSearch());
+qInput.addEventListener("input", applySearch);
+qScope.addEventListener("change", applySearch);
+searchBox.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSearch(true); $("sbtn").focus(); } });
+// Leaving the bar with nothing typed folds it back into the round button.
+searchBox.addEventListener("focusout", (e) => {
+  if (!searchBox.contains(e.relatedTarget) && !qInput.value.trim()) closeSearch(false);
+});
 
 // "Tap pill glide": the edge facing the target runs ahead, the other one follows, so the
 // pill stretches, overshoots a little and settles. Progress of each edge per 1/30 s.
