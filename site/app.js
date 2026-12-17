@@ -276,7 +276,7 @@ function renderFeed() {
     const meta = el("div", null, { class: "meta" });
     const label = item.type === "conference" ? "submissions " + STATUS_TEXT[status] : STATUS_TEXT[status];
     meta.append(el("span", label, { class: "badge " + status }), el("span", item.city),
-      el("span", `checked ${day(item.checked)}, ${item.via}`));
+      el("span", `checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
     if (item.lon != null) {
       const button = el("button", "Show", { "aria-label": "Show on map: " + item.name });
       button.addEventListener("click", () => {

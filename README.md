@@ -12,7 +12,7 @@ and computational biology, worldwide. No server, database or API key.
 - `country`: the name used by the map, for entries that have coordinates
 - `source`: a page run by the organisation (for some conferences, its official submission system)
 - `checked`: the date of the copy that was read
-- `via`: `page` (the page was opened and read) or `search excerpt` (only an excerpt was read)
+- `via`: `page` (the page was opened and read; shown as "Official") or `search excerpt` (only an excerpt was read; shown as "Unconfirmed")
 
 Lab entries only record that the official site was reachable.
 
