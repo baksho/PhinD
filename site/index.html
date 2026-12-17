@@ -24,7 +24,7 @@
     <p>This is a partial list, not a survey of every lab.</p>
   </aside>
   <section id="mapwrap">
-    <canvas id="map" tabindex="0" aria-label="World map. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
+    <canvas id="map" tabindex="0" aria-label="World map. Click a country to list only its entries. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
     <div id="tip" hidden></div>
     <div class="mapctl" id="mapctl">
       <div class="seg" role="group" aria-label="Region">
@@ -41,6 +41,7 @@
         <button data-view="3d" aria-pressed="true" data-label="3D">3D</button>
       </div>
     </div>
+    <button id="picked" hidden></button>
     <div class="zoom">
       <button id="zin" aria-label="Zoom in">+</button>
       <button id="zout" aria-label="Zoom out">−</button>

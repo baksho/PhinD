@@ -171,6 +171,13 @@ class EntriesTest(unittest.TestCase):
             if "lon" in e:
                 self.assertTrue(-180 <= e["lon"] <= 180 and -90 <= e["lat"] <= 90, e["id"])
 
+    def test_countries_match_the_map(self):
+        atlas = json.loads((ROOT / "site/vendor/countries-50m.json").read_text(encoding="utf-8"))
+        names = {g["properties"]["name"] for g in atlas["objects"]["countries"]["geometries"]}
+        for e in ENTRIES:
+            if "lon" in e:
+                self.assertIn(e.get("country"), names, e["id"])
+
     def test_no_contact_details(self):
         for path in (ROOT / "site/data").glob("*.json"):
             self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.\w+", path.read_text(encoding="utf-8")))

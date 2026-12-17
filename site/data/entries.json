@@ -14,7 +14,8 @@
   "lat": 48.52,
   "deadline": "2026-11-15",
   "deadline_label": "Last doctoral deadline (AoE)",
-  "opens": "2027-09-15"
+  "opens": "2027-09-15",
+  "country": "Germany"
  },
  {
   "id": "mcml",
@@ -28,7 +29,8 @@
   "checked": "2026-12-16",
   "via": "page",
   "lon": 11.58,
-  "lat": 48.14
+  "lat": 48.14,
+  "country": "Germany"
  },
  {
   "id": "cispa",
@@ -42,7 +44,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 6.99,
-  "lat": 49.24
+  "lat": 49.24,
+  "country": "Germany"
  },
  {
   "id": "bifold",
@@ -59,7 +62,8 @@
   "lat": 52.52,
   "opens": "2027-01-31",
   "month_only": true,
-  "deadline_label": "Next call expected"
+  "deadline_label": "Next call expected",
+  "country": "Germany"
  },
  {
   "id": "dkfz",
@@ -73,7 +77,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 8.67,
-  "lat": 49.41
+  "lat": 49.41,
+  "country": "Germany"
  },
  {
   "id": "hidss4health",
@@ -90,7 +95,8 @@
   "lat": 49.01,
   "deadline_label": "Next recruitment cycle begins",
   "opens": "2027-07-01",
-  "month_only": true
+  "month_only": true,
+  "country": "Germany"
  },
  {
   "id": "epfl-edic",
@@ -106,7 +112,8 @@
   "lon": 6.57,
   "lat": 46.52,
   "deadline": "2027-04-15",
-  "deadline_label": "Application deadline"
+  "deadline_label": "Application deadline",
+  "country": "Switzerland"
  },
  {
   "id": "oxford-fai",
@@ -122,7 +129,8 @@
   "lon": -1.25,
   "lat": 51.75,
   "deadline": "2027-01-06",
-  "deadline_label": "Application deadline"
+  "deadline_label": "Application deadline",
+  "country": "United Kingdom"
  },
  {
   "id": "ucl-fai",
@@ -136,7 +144,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -0.13,
-  "lat": 51.52
+  "lat": 51.52,
+  "country": "United Kingdom"
  },
  {
   "id": "ista",
@@ -150,7 +159,8 @@
   "checked": "2026-12-16",
   "via": "page",
   "lon": 16.26,
-  "lat": 48.31
+  "lat": 48.31,
+  "country": "Austria"
  },
  {
   "id": "ellis",
@@ -182,7 +192,8 @@
   "deadline": "2027-01-14",
   "deadline_label": "Proceedings submission",
   "start": "2027-07-18",
-  "end": "2027-07-22"
+  "end": "2027-07-22",
+  "country": "Denmark"
  },
  {
   "id": "ecmlpkdd-2027",
@@ -198,7 +209,8 @@
   "lon": 5.48,
   "lat": 51.44,
   "start": "2027-08-30",
-  "end": "2027-09-03"
+  "end": "2027-09-03",
+  "country": "Netherlands"
  },
  {
   "id": "icml-2027",
@@ -216,7 +228,8 @@
   "deadline": "2027-01-14",
   "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-07-31",
-  "end": "2027-08-06"
+  "end": "2027-08-06",
+  "country": "Brazil"
  },
  {
   "id": "miccai-2027",
@@ -232,7 +245,8 @@
   "lon": 174.76,
   "lat": -36.85,
   "start": "2027-09-26",
-  "end": "2027-10-01"
+  "end": "2027-10-01",
+  "country": "New Zealand"
  },
  {
   "id": "kaust",
@@ -248,7 +262,8 @@
   "deadline": "2027-01-03",
   "deadline_label": "Application deadline",
   "lon": 39.1,
-  "lat": 22.31
+  "lat": 22.31,
+  "country": "Saudi Arabia"
  },
  {
   "id": "khalifa",
@@ -264,7 +279,8 @@
   "deadline": "2027-02-01",
   "deadline_label": "Application deadline",
   "lon": 54.4,
-  "lat": 24.45
+  "lat": 24.45,
+  "country": "United Arab Emirates"
  },
  {
   "id": "mbzuai",
@@ -280,7 +296,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": 54.62,
-  "lat": 24.43
+  "lat": 24.43,
+  "country": "United Arab Emirates"
  },
  {
   "id": "kfupm",
@@ -296,7 +313,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": 50.15,
-  "lat": 26.31
+  "lat": 26.31,
+  "country": "Saudi Arabia"
  },
  {
   "id": "nyuad",
@@ -310,7 +328,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 54.43,
-  "lat": 24.52
+  "lat": 24.52,
+  "country": "United Arab Emirates"
  },
  {
   "id": "hbku",
@@ -324,7 +343,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 51.44,
-  "lat": 25.32
+  "lat": 25.32,
+  "country": "Qatar"
  },
  {
   "id": "koc",
@@ -340,7 +360,8 @@
   "deadline": "2026-12-05",
   "deadline_label": "Application deadline",
   "lon": 29.07,
-  "lat": 41.21
+  "lat": 41.21,
+  "country": "Turkey"
  },
  {
   "id": "sabanci",
@@ -356,7 +377,8 @@
   "deadline": "2026-11-27",
   "deadline_label": "Application deadline",
   "lon": 29.38,
-  "lat": 40.89
+  "lat": 40.89,
+  "country": "Turkey"
  },
  {
   "id": "technion",
@@ -372,7 +394,8 @@
   "opens": "2027-03-01",
   "deadline_label": "Winter-semester registration opens",
   "lon": 35.02,
-  "lat": 32.78
+  "lat": 32.78,
+  "country": "Israel"
  },
  {
   "id": "tau",
@@ -386,7 +409,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 34.8,
-  "lat": 32.11
+  "lat": 32.11,
+  "country": "Israel"
  },
  {
   "id": "relai",
@@ -402,7 +426,8 @@
   "deadline": "2027-01-19",
   "deadline_label": "Application deadline (AoE)",
   "lon": 11.67,
-  "lat": 48.26
+  "lat": 48.26,
+  "country": "Germany"
  },
  {
   "id": "embl",
@@ -419,7 +444,8 @@
   "month_only": true,
   "deadline_label": "Summer round opens",
   "lon": 8.71,
-  "lat": 49.38
+  "lat": 49.38,
+  "country": "Germany"
  },
  {
   "id": "eth-ai",
@@ -433,7 +459,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 8.55,
-  "lat": 47.38
+  "lat": 47.38,
+  "country": "Switzerland"
  },
  {
   "id": "bu",
@@ -449,7 +476,8 @@
   "deadline": "2026-12-18",
   "deadline_label": "Application deadline",
   "lon": -71.11,
-  "lat": 42.35
+  "lat": 42.35,
+  "country": "United States of America"
  },
  {
   "id": "ubc",
@@ -465,7 +493,8 @@
   "deadline": "2026-12-20",
   "deadline_label": "Application deadline",
   "lon": -123.25,
-  "lat": 49.26
+  "lat": 49.26,
+  "country": "Canada"
  },
  {
   "id": "georgetown",
@@ -481,7 +510,8 @@
   "deadline": "2027-01-15",
   "deadline_label": "Final deadline",
   "lon": -77.07,
-  "lat": 38.91
+  "lat": 38.91,
+  "country": "United States of America"
  },
  {
   "id": "cmu",
@@ -497,7 +527,8 @@
   "deadline": "2026-12-09",
   "deadline_label": "Application deadline",
   "lon": -79.94,
-  "lat": 40.44
+  "lat": 40.44,
+  "country": "United States of America"
  },
  {
   "id": "mit-ccse",
@@ -513,7 +544,8 @@
   "deadline": "2026-12-01",
   "deadline_label": "Application deadline",
   "lon": -71.09,
-  "lat": 42.36
+  "lat": 42.36,
+  "country": "United States of America"
  },
  {
   "id": "berkeley",
@@ -529,7 +561,8 @@
   "deadline": "2026-12-01",
   "deadline_label": "Application deadline",
   "lon": -122.26,
-  "lat": 37.87
+  "lat": 37.87,
+  "country": "United States of America"
  },
  {
   "id": "washington",
@@ -545,7 +578,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": -122.31,
-  "lat": 47.65
+  "lat": 47.65,
+  "country": "United States of America"
  },
  {
   "id": "cornell",
@@ -561,7 +595,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": -76.48,
-  "lat": 42.45
+  "lat": 42.45,
+  "country": "United States of America"
  },
  {
   "id": "northwestern",
@@ -577,7 +612,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Last late applications",
   "lon": -87.68,
-  "lat": 42.06
+  "lat": 42.06,
+  "country": "United States of America"
  },
  {
   "id": "colorado",
@@ -593,7 +629,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": -105.27,
-  "lat": 40.01
+  "lat": 40.01,
+  "country": "United States of America"
  },
  {
   "id": "vanderbilt",
@@ -609,7 +646,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": -86.8,
-  "lat": 36.14
+  "lat": 36.14,
+  "country": "United States of America"
  },
  {
   "id": "toronto",
@@ -625,7 +663,8 @@
   "deadline": "2026-12-01",
   "deadline_label": "Application deadline",
   "lon": -79.39,
-  "lat": 43.66
+  "lat": 43.66,
+  "country": "Canada"
  },
  {
   "id": "alberta",
@@ -641,7 +680,8 @@
   "deadline": "2026-12-15",
   "deadline_label": "Application deadline",
   "lon": -113.52,
-  "lat": 53.52
+  "lat": 53.52,
+  "country": "Canada"
  },
  {
   "id": "mila",
@@ -657,7 +697,8 @@
   "deadline": "2026-12-01",
   "deadline_label": "Application deadline",
   "lon": -73.61,
-  "lat": 45.53
+  "lat": 45.53,
+  "country": "Canada"
  },
  {
   "id": "polyu",
@@ -673,7 +714,8 @@
   "deadline": "2027-05-31",
   "deadline_label": "Application deadline",
   "lon": 114.18,
-  "lat": 22.3
+  "lat": 22.3,
+  "country": "Hong Kong"
  },
  {
   "id": "nus",
@@ -689,7 +731,8 @@
   "deadline": "2027-06-15",
   "deadline_label": "January 2028 intake deadline",
   "lon": 103.77,
-  "lat": 1.29
+  "lat": 1.29,
+  "country": "Singapore"
  },
  {
   "id": "aistats-2027",
@@ -707,7 +750,8 @@
   "start": "2027-05-03",
   "end": "2027-05-06",
   "lon": -73.57,
-  "lat": 45.5
+  "lat": 45.5,
+  "country": "Canada"
  },
  {
   "id": "iclr-2027",
@@ -725,7 +769,8 @@
   "start": "2027-04-26",
   "end": "2027-04-30",
   "lon": -119.42,
-  "lat": 36.78
+  "lat": 36.78,
+  "country": "United States of America"
  },
  {
   "id": "chil-2027",
@@ -741,7 +786,8 @@
   "start": "2027-06-28",
   "end": "2027-06-30",
   "lon": -87.63,
-  "lat": 41.88
+  "lat": 41.88,
+  "country": "United States of America"
  },
  {
   "id": "midl-2027",
@@ -757,7 +803,8 @@
   "start": "2027-07-14",
   "end": "2027-07-16",
   "lon": -8.6,
-  "lat": 41.18
+  "lat": 41.18,
+  "country": "Portugal"
  },
  {
   "id": "neurips-2027",
@@ -783,7 +830,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 11.59,
-  "lat": 48.22
+  "lat": 48.22,
+  "country": "Germany"
  },
  {
   "id": "mpi-inf",
@@ -797,7 +845,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 7.05,
-  "lat": 49.26
+  "lat": 49.26,
+  "country": "Germany"
  },
  {
   "id": "lamarr",
@@ -811,7 +860,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 7.41,
-  "lat": 51.49
+  "lat": 51.49,
+  "country": "Germany"
  },
  {
   "id": "scads",
@@ -825,7 +875,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 13.73,
-  "lat": 51.05
+  "lat": 51.05,
+  "country": "Germany"
  },
  {
   "id": "hessian-ai",
@@ -839,7 +890,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 8.65,
-  "lat": 49.87
+  "lat": 49.87,
+  "country": "Germany"
  },
  {
   "id": "tue-ai",
@@ -853,7 +905,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 9.05,
-  "lat": 48.53
+  "lat": 48.53,
+  "country": "Germany"
  },
  {
   "id": "ellis-tue",
@@ -867,7 +920,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 9.07,
-  "lat": 48.54
+  "lat": 48.54,
+  "country": "Germany"
  },
  {
   "id": "eliza",
@@ -881,7 +935,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 8.66,
-  "lat": 49.88
+  "lat": 49.88,
+  "country": "Germany"
  },
  {
   "id": "turing",
@@ -895,7 +950,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -0.13,
-  "lat": 51.53
+  "lat": 51.53,
+  "country": "United Kingdom"
  },
  {
   "id": "wasp",
@@ -909,7 +965,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 15.62,
-  "lat": 58.41
+  "lat": 58.41,
+  "country": "Sweden"
  },
  {
   "id": "fcai",
@@ -923,7 +980,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 24.83,
-  "lat": 60.19
+  "lat": 60.19,
+  "country": "Finland"
  },
  {
   "id": "pioneer-ai",
@@ -937,7 +995,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 12.57,
-  "lat": 55.69
+  "lat": 55.69,
+  "country": "Denmark"
  },
  {
   "id": "idiap",
@@ -951,7 +1010,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 7.08,
-  "lat": 46.11
+  "lat": 46.11,
+  "country": "Switzerland"
  },
  {
   "id": "vector",
@@ -965,7 +1025,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -79.39,
-  "lat": 43.65
+  "lat": 43.65,
+  "country": "Canada"
  },
  {
   "id": "amii",
@@ -979,7 +1040,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -113.49,
-  "lat": 53.54
+  "lat": 53.54,
+  "country": "Canada"
  },
  {
   "id": "bair",
@@ -993,7 +1055,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -122.26,
-  "lat": 37.88
+  "lat": 37.88,
+  "country": "United States of America"
  },
  {
   "id": "sail",
@@ -1007,7 +1070,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -122.17,
-  "lat": 37.43
+  "lat": 37.43,
+  "country": "United States of America"
  },
  {
   "id": "aaai-2027",
@@ -1025,7 +1089,8 @@
   "deadline": "2026-07-28",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-02-16",
-  "end": "2027-02-23"
+  "end": "2027-02-23",
+  "country": "Canada"
  },
  {
   "id": "ijcai-2027",
@@ -1043,7 +1108,8 @@
   "deadline": "2027-01-04",
   "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-08-07",
-  "end": "2027-08-13"
+  "end": "2027-08-13",
+  "country": "Japan"
  },
  {
   "id": "ecai-2027",
@@ -1061,7 +1127,8 @@
   "deadline": "2027-04-26",
   "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-10-02",
-  "end": "2027-10-07"
+  "end": "2027-10-07",
+  "country": "Greece"
  },
  {
   "id": "colt-2027",
@@ -1079,7 +1146,8 @@
   "deadline": "2027-01-29",
   "deadline_label": "Submission deadline (AoE)",
   "start": "2027-06-28",
-  "end": "2027-07-02"
+  "end": "2027-07-02",
+  "country": "Japan"
  },
  {
   "id": "alt-2027",
@@ -1097,7 +1165,8 @@
   "deadline": "2026-10-12",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-03-09",
-  "end": "2027-03-12"
+  "end": "2027-03-12",
+  "country": "Netherlands"
  },
  {
   "id": "uai-2027",
@@ -1115,7 +1184,8 @@
   "deadline": "2027-02-26",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-08-16",
-  "end": "2027-08-20"
+  "end": "2027-08-20",
+  "country": "Canada"
  },
  {
   "id": "clear-2027",
@@ -1133,7 +1203,8 @@
   "deadline": "2026-11-16",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-03",
-  "end": "2027-05-05"
+  "end": "2027-05-05",
+  "country": "France"
  },
  {
   "id": "cpal-2027",
@@ -1151,7 +1222,8 @@
   "deadline": "2026-12-17",
   "deadline_label": "Proceedings deadline (AoE)",
   "start": "2027-03-23",
-  "end": "2027-03-26"
+  "end": "2027-03-26",
+  "country": "Japan"
  },
  {
   "id": "satml-2027",
@@ -1167,7 +1239,8 @@
   "lon": -21.94,
   "lat": 64.15,
   "start": "2027-05-03",
-  "end": "2027-05-06"
+  "end": "2027-05-06",
+  "country": "Iceland"
  },
  {
   "id": "facct-2027",
@@ -1183,7 +1256,8 @@
   "lon": -8.61,
   "lat": 41.14,
   "start": "2027-06-21",
-  "end": "2027-06-24"
+  "end": "2027-06-24",
+  "country": "Portugal"
  },
  {
   "id": "mlsys-2027",
@@ -1201,7 +1275,8 @@
   "deadline": "2026-10-30",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-21",
-  "end": "2027-06-25"
+  "end": "2027-06-25",
+  "country": "United States of America"
  },
  {
   "id": "ijcnn-2027",
@@ -1219,7 +1294,8 @@
   "deadline": "2027-01-31",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-14",
-  "end": "2027-06-18"
+  "end": "2027-06-18",
+  "country": "South Africa"
  },
  {
   "id": "kr-2027",
@@ -1235,7 +1311,8 @@
   "lon": -58.38,
   "lat": -34.6,
   "start": "2027-09-21",
-  "end": "2027-09-24"
+  "end": "2027-09-24",
+  "country": "Argentina"
  },
  {
   "id": "icaps-2027",
@@ -1249,11 +1326,12 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": -81.03,
-  "lat": 34.0,
+  "lat": 34,
   "deadline": "2026-12-14",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-27",
-  "end": "2027-07-02"
+  "end": "2027-07-02",
+  "country": "United States of America"
  },
  {
   "id": "aamas-2027",
@@ -1271,7 +1349,8 @@
   "deadline": "2026-10-08",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-03",
-  "end": "2027-05-07"
+  "end": "2027-05-07",
+  "country": "Vietnam"
  },
  {
   "id": "cvpr-2027",
@@ -1289,7 +1368,8 @@
   "deadline": "2026-11-16",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-20",
-  "end": "2027-06-24"
+  "end": "2027-06-24",
+  "country": "United States of America"
  },
  {
   "id": "iccv-2027",
@@ -1305,7 +1385,8 @@
   "lon": 114.17,
   "lat": 22.32,
   "start": "2027-10-03",
-  "end": "2027-10-07"
+  "end": "2027-10-07",
+  "country": "Hong Kong"
  },
  {
   "id": "wacv-2027",
@@ -1321,7 +1402,8 @@
   "lon": -81.52,
   "lat": 28.37,
   "start": "2027-01-04",
-  "end": "2027-01-08"
+  "end": "2027-01-08",
+  "country": "United States of America"
  },
  {
   "id": "acl-2027",
@@ -1339,7 +1421,8 @@
   "deadline": "2027-01-04",
   "deadline_label": "ARR submission (AoE)",
   "start": "2027-08-17",
-  "end": "2027-08-22"
+  "end": "2027-08-22",
+  "country": "Japan"
  },
  {
   "id": "naacl-2027",
@@ -1357,7 +1440,8 @@
   "deadline": "2026-12-23",
   "deadline_label": "ARR commitment (AoE)",
   "start": "2027-06-01",
-  "end": "2027-06-05"
+  "end": "2027-06-05",
+  "country": "United States of America"
  },
  {
   "id": "eacl-2027",
@@ -1375,7 +1459,8 @@
   "deadline": "2026-08-03",
   "deadline_label": "ARR submission (AoE)",
   "start": "2027-03-09",
-  "end": "2027-03-14"
+  "end": "2027-03-14",
+  "country": "Greece"
  },
  {
   "id": "coling-2027",
@@ -1393,7 +1478,8 @@
   "deadline": "2026-12-23",
   "deadline_label": "ARR commitment (AoE)",
   "start": "2027-05-09",
-  "end": "2027-05-14"
+  "end": "2027-05-14",
+  "country": "Macao"
  },
  {
   "id": "interspeech-2027",
@@ -1411,7 +1497,8 @@
   "deadline": "2027-02-09",
   "deadline_label": "Paper deadline",
   "start": "2027-08-29",
-  "end": "2027-09-02"
+  "end": "2027-09-02",
+  "country": "Brazil"
  },
  {
   "id": "icassp-2027",
@@ -1429,7 +1516,8 @@
   "deadline": "2026-09-23",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-16",
-  "end": "2027-05-21"
+  "end": "2027-05-21",
+  "country": "Canada"
  },
  {
   "id": "kdd-2027",
@@ -1447,7 +1535,8 @@
   "deadline": "2027-01-18",
   "deadline_label": "Cycle 2 abstract (AoE)",
   "start": "2027-08-01",
-  "end": "2027-08-05"
+  "end": "2027-08-05",
+  "country": "United States of America"
  },
  {
   "id": "wsdm-2027",
@@ -1465,7 +1554,8 @@
   "deadline": "2026-08-24",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-02-15",
-  "end": "2027-02-19"
+  "end": "2027-02-19",
+  "country": "Hong Kong"
  },
  {
   "id": "www-2027",
@@ -1483,7 +1573,8 @@
   "deadline": "2026-10-25",
   "deadline_label": "Long paper deadline (AoE)",
   "start": "2027-05-10",
-  "end": "2027-05-14"
+  "end": "2027-05-14",
+  "country": "Ireland"
  },
  {
   "id": "sigir-2027",
@@ -1499,7 +1590,8 @@
   "lon": -121.89,
   "lat": 37.34,
   "start": "2027-07-19",
-  "end": "2027-07-24"
+  "end": "2027-07-24",
+  "country": "United States of America"
  },
  {
   "id": "ecir-2027",
@@ -1515,7 +1607,8 @@
   "lon": -1.39,
   "lat": 50.91,
   "start": "2027-03-21",
-  "end": "2027-03-25"
+  "end": "2027-03-25",
+  "country": "United Kingdom"
  },
  {
   "id": "recsys-2027",
@@ -1531,7 +1624,8 @@
   "lon": -157.83,
   "lat": 21.28,
   "start": "2027-08-23",
-  "end": "2027-08-27"
+  "end": "2027-08-27",
+  "country": "United States of America"
  },
  {
   "id": "cikm-2027",
@@ -1547,7 +1641,8 @@
   "lon": 151.2,
   "lat": -33.87,
   "start": "2027-11-01",
-  "end": "2027-11-05"
+  "end": "2027-11-05",
+  "country": "Australia"
  },
  {
   "id": "icra-2027",
@@ -1565,7 +1660,8 @@
   "deadline": "2026-09-15",
   "deadline_label": "Paper deadline",
   "start": "2027-05-24",
-  "end": "2027-05-28"
+  "end": "2027-05-28",
+  "country": "South Korea"
  },
  {
   "id": "iros-2027",
@@ -1581,7 +1677,8 @@
   "lon": 11.26,
   "lat": 43.77,
   "start": "2027-09-27",
-  "end": "2027-10-01"
+  "end": "2027-10-01",
+  "country": "Italy"
  },
  {
   "id": "rss-robotics-2027",
@@ -1599,7 +1696,8 @@
   "deadline": "2026-12-04",
   "deadline_label": "Extended abstract (AoE)",
   "start": "2027-07-06",
-  "end": "2027-07-11"
+  "end": "2027-07-11",
+  "country": "Greece"
  },
  {
   "id": "recomb-2027",
@@ -1617,7 +1715,8 @@
   "deadline": "2026-11-04",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-17",
-  "end": "2027-05-20"
+  "end": "2027-05-20",
+  "country": "Canada"
  },
  {
   "id": "recomb-seq-2027",
@@ -1635,7 +1734,8 @@
   "deadline": "2027-01-25",
   "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-05-15",
-  "end": "2027-05-16"
+  "end": "2027-05-16",
+  "country": "Canada"
  },
  {
   "id": "psb-2027",
@@ -1651,7 +1751,8 @@
   "lon": -155.83,
   "lat": 19.94,
   "start": "2027-01-03",
-  "end": "2027-01-07"
+  "end": "2027-01-07",
+  "country": "United States of America"
  },
  {
   "id": "glbio-2027",
@@ -1669,7 +1770,8 @@
   "deadline": "2027-01-07",
   "deadline_label": "Full paper (AoE)",
   "start": "2027-05-24",
-  "end": "2027-05-27"
+  "end": "2027-05-27",
+  "country": "United States of America"
  },
  {
   "id": "iscb-uk-2027",
@@ -1687,7 +1789,8 @@
   "deadline": "2027-02-16",
   "deadline_label": "Abstract deadline",
   "start": "2027-04-20",
-  "end": "2027-04-22"
+  "end": "2027-04-22",
+  "country": "United Kingdom"
  },
  {
   "id": "apbjc-2027",
@@ -1705,7 +1808,8 @@
   "deadline": "2027-04-22",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-09-28",
-  "end": "2027-10-01"
+  "end": "2027-10-01",
+  "country": "Singapore"
  },
  {
   "id": "wabi-2027",
@@ -1719,7 +1823,8 @@
   "checked": "2026-12-17",
   "via": "page",
   "lon": 139.75,
-  "lat": 35.68
+  "lat": 35.68,
+  "country": "Japan"
  },
  {
   "id": "gcb-2027",
@@ -1735,7 +1840,8 @@
   "lon": 9.05,
   "lat": 48.52,
   "start": "2027-09-20",
-  "end": "2027-09-22"
+  "end": "2027-09-22",
+  "country": "Germany"
  },
  {
   "id": "cibcb-2027",
@@ -1753,7 +1859,8 @@
   "deadline": "2027-04-02",
   "deadline_label": "Paper deadline (AoE)",
   "start": "2027-09-01",
-  "end": "2027-09-03"
+  "end": "2027-09-03",
+  "country": "Italy"
  },
  {
   "id": "cibb-2027",
@@ -1769,7 +1876,8 @@
   "lon": 7.69,
   "lat": 45.07,
   "start": "2027-09-07",
-  "end": "2027-09-09"
+  "end": "2027-09-09",
+  "country": "Italy"
  },
  {
   "id": "acm-bcb-2027",
@@ -1787,7 +1895,8 @@
   "deadline": "2027-03-19",
   "deadline_label": "Abstract registration",
   "start": "2027-08-10",
-  "end": "2027-08-13"
+  "end": "2027-08-13",
+  "country": "United States of America"
  },
  {
   "id": "eurobioc-2027",
@@ -1805,7 +1914,8 @@
   "deadline": "2027-04-30",
   "deadline_label": "Abstract deadline",
   "start": "2027-09-08",
-  "end": "2027-09-10"
+  "end": "2027-09-10",
+  "country": "Switzerland"
  },
  {
   "id": "cshl-genome-informatics-2027",
@@ -1823,7 +1933,8 @@
   "deadline": "2027-08-13",
   "deadline_label": "Abstract deadline",
   "start": "2027-11-03",
-  "end": "2027-11-05"
+  "end": "2027-11-05",
+  "country": "United States of America"
  },
  {
   "id": "eshg-2027",
@@ -1841,7 +1952,8 @@
   "deadline": "2027-02-04",
   "deadline_label": "Abstract deadline",
   "start": "2027-06-12",
-  "end": "2027-06-15"
+  "end": "2027-06-15",
+  "country": "Netherlands"
  },
  {
   "id": "aime-2027",
@@ -1859,7 +1971,8 @@
   "deadline": "2027-01-31",
   "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-07-05",
-  "end": "2027-07-08"
+  "end": "2027-07-08",
+  "country": "Netherlands"
  },
  {
   "id": "isbi-2027",
@@ -1877,7 +1990,8 @@
   "deadline": "2027-02-01",
   "deadline_label": "One-page abstracts",
   "start": "2027-05-25",
-  "end": "2027-05-28"
+  "end": "2027-05-28",
+  "country": "Switzerland"
  },
  {
   "id": "embc-2027",
@@ -1895,7 +2009,8 @@
   "deadline": "2027-01-24",
   "deadline_label": "Full paper (AoE)",
   "start": "2027-07-11",
-  "end": "2027-07-15"
+  "end": "2027-07-15",
+  "country": "Singapore"
  },
  {
   "id": "mie-2027",
@@ -1913,7 +2028,8 @@
   "deadline": "2026-10-20",
   "deadline_label": "Submission deadline",
   "start": "2027-04-26",
-  "end": "2027-04-30"
+  "end": "2027-04-30",
+  "country": "Estonia"
  },
  {
   "id": "enar-2027",
@@ -1929,7 +2045,8 @@
   "lon": -71.06,
   "lat": 42.36,
   "start": "2027-03-14",
-  "end": "2027-03-17"
+  "end": "2027-03-17",
+  "country": "United States of America"
  },
  {
   "id": "wnar-2027",
@@ -1947,7 +2064,8 @@
   "deadline": "2027-02-15",
   "deadline_label": "Abstract deadline",
   "start": "2027-06-13",
-  "end": "2027-06-16"
+  "end": "2027-06-16",
+  "country": "United States of America"
  },
  {
   "id": "iscb-clinical-2027",
@@ -1963,7 +2081,8 @@
   "lon": 4.48,
   "lat": 51.92,
   "start": "2027-08-22",
-  "end": "2027-08-26"
+  "end": "2027-08-26",
+  "country": "Netherlands"
  },
  {
   "id": "jsm-2027",
@@ -1981,7 +2100,8 @@
   "deadline": "2027-02-01",
   "deadline_label": "Abstract deadline (ET)",
   "start": "2027-08-08",
-  "end": "2027-08-12"
+  "end": "2027-08-12",
+  "country": "United States of America"
  },
  {
   "id": "rss-2027",
@@ -1997,7 +2117,8 @@
   "lon": -2.99,
   "lat": 51.59,
   "start": "2027-09-06",
-  "end": "2027-09-09"
+  "end": "2027-09-09",
+  "country": "United Kingdom"
  },
  {
   "id": "isi-wsc-2027",
@@ -2013,7 +2134,8 @@
   "lon": 28.28,
   "lat": -15.39,
   "start": "2027-07-11",
-  "end": "2027-07-15"
+  "end": "2027-07-15",
+  "country": "Zambia"
  },
  {
   "id": "iscb-africa-2027",
@@ -2029,7 +2151,8 @@
   "lon": 10.62,
   "lat": 36.4,
   "start": "2027-05-04",
-  "end": "2027-05-07"
+  "end": "2027-05-07",
+  "country": "Tunisia"
  },
  {
   "id": "collas-2027",
@@ -2045,6 +2168,7 @@
   "lon": -73.57,
   "lat": 45.5,
   "start": "2027-09-14",
-  "end": "2027-09-17"
+  "end": "2027-09-17",
+  "country": "Canada"
  }
 ]

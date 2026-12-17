@@ -9,7 +9,7 @@ const LAYERS = {
 const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
-const state = { region: "all", view: "3d", tab: "programmes", items: [], selected: null };
+const state = { region: "all", country: null, view: "3d", tab: "programmes", items: [], selected: null };
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 const tip = document.getElementById("tip");
@@ -17,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 
 let width = 0, height = 0, zoom = 1, center = [...HOME.all.center], frame = 0;
 let land = null, borders = null, coarse = null, dots = [];
+let countries = [], hover = null; // country shapes, and the one under the pointer
 let movingUntil = 0, settle = 0;
 
 const projection = () => {
@@ -50,6 +51,14 @@ function draw() {
   const moving = performance.now() < movingUntil && coarse;
   if (moving) fill(coarse, "#25364a");
   else if (land) { fill(land, "#25364a"); stroke(borders, "#3b5069", 0.6); }
+  if (!moving) {
+    for (const c of countries) {
+      const picked = c.properties.name === state.country;
+      if (!picked && c !== hover) continue;
+      fill(c, picked ? "#3a6688" : "#31485f");
+      stroke(c, picked ? "#5ec8ff" : "#4d6785", picked ? 1.2 : 0.8);
+    }
+  }
   stroke({ type: "Sphere" }, "#35495f", 1);
 
   dots = [];
@@ -104,6 +113,33 @@ function setZoom(z) { zoom = Math.max(0.7, Math.min(30, z)); interact(); }
 const pointers = new Map();
 let pinch = 0, travelled = 0;
 const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+function countryAt([x, y]) {
+  const proj = projection();
+  // Outside the 3D globe there is no country; invert would still return a point.
+  if (state.view === "3d" && Math.hypot(x - proj.translate()[0], y - proj.translate()[1]) > proj.scale()) return null;
+  const lonlat = proj.invert([x, y]);
+  if (!lonlat || Math.abs(lonlat[0]) > 180) return null;
+  return countries.find((c) => d3.geoContains(c, lonlat)) || null;
+}
+
+// Keeps the region toggles and the country label in step with the filter.
+function syncFilter() {
+  for (const b of document.querySelectorAll("[data-region]")) {
+    b.setAttribute("aria-pressed", !state.country && b.dataset.region === state.region);
+  }
+  glide(document.querySelector("[data-region]").parentElement, true);
+  $("picked").hidden = !state.country;
+  $("picked").textContent = state.country ? state.country + "  ✕" : "";
+  $("picked").setAttribute("aria-label", state.country ? "Clear country: " + state.country : "");
+}
+
+function selectCountry(name) {
+  state.country = name;
+  state.region = "all"; // what the toggles return to, and what reset shows
+  state.selected = null;
+  syncFilter(); renderLayers(); renderFeed(); redraw();
+}
+
 const hit = ([x, y]) => {
   for (let i = dots.length - 1; i >= 0; i--) {
     if (Math.hypot(dots[i].x - x, dots[i].y - y) <= Math.max(8, dots[i].r + 2)) return dots[i];
@@ -120,7 +156,17 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointermove", (e) => {
   const now = local(e);
   const before = pointers.get(e.pointerId);
-  if (!before) return showTip(hit(now), now);
+  if (!before) {
+    const dot = hit(now);
+    const under = dot ? null : countryAt(now);
+    if (under !== hover) { hover = under; redraw(); }
+    canvas.style.cursor = dot || under ? "pointer" : "";
+    if (under) {
+      const n = state.items.filter((i) => LAYERS[i.type].on && i.country === under.properties.name).length;
+      return showTip(`${under.properties.name}: ${n} ${n === 1 ? "entry" : "entries"}`, now);
+    }
+    return showTip(dot && dot.item.name, now);
+  }
   pointers.set(e.pointerId, now);
   tip.hidden = true;
   if (pointers.size === 2) {
@@ -139,14 +185,20 @@ function release(e) {
   pinch = 0;
   if (!had || e.type === "pointercancel" || travelled > 6) return;
   const found = hit(local(e));
-  showTip(found, local(e));
+  if (!found) {
+    const country = countryAt(local(e));
+    if (country) return selectCountry(country.properties.name);
+  }
+  showTip(found && found.item.name, local(e));
+  // A marker sits on top of its country, so clicking it picks the country too.
+  if (found && found.item.country && found.item.country !== state.country) selectCountry(found.item.country);
   state.selected = found ? found.item : null;
   if (found) { state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes"; renderFeed(); }
   redraw();
 }
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
-canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
+canvas.addEventListener("pointerleave", () => { tip.hidden = true; if (hover) { hover = null; redraw(); } });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 canvas.addEventListener("keydown", (e) => {
   const step = 40;
@@ -158,9 +210,9 @@ canvas.addEventListener("keydown", (e) => {
   if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
 });
 
-function showTip(dot, [x, y]) {
-  if (!dot) { tip.hidden = true; return; }
-  tip.textContent = dot.item.name;
+function showTip(text, [x, y]) {
+  if (!text) { tip.hidden = true; return; }
+  tip.textContent = text;
   tip.hidden = false;
   tip.style.left = Math.max(0, Math.min(x + 12, width - tip.offsetWidth - 4)) + "px";
   tip.style.top = Math.max(0, Math.min(y + 12, height - tip.offsetHeight - 4)) + "px";
@@ -175,7 +227,9 @@ function el(tag, text, attrs = {}) {
   return node;
 }
 
-const shown = () => state.items.filter((i) => LAYERS[i.type].on && inRegion(i, state.region));
+// A country picked on the map takes the place of the region filter.
+const inScope = (i) => state.country ? i.country === state.country : inRegion(i, state.region);
+const shown = () => state.items.filter((i) => LAYERS[i.type].on && inScope(i));
 
 const day = (date, monthOnly) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB",
   { day: monthOnly ? undefined : "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -188,7 +242,7 @@ function renderLayers() {
     input.addEventListener("change", () => { layer.on = input.checked; renderFeed(); redraw(); });
     const dot = el("span", null, { class: "dot" });
     dot.style.background = layer.color;
-    const count = state.items.filter((i) => i.type === key && inRegion(i, state.region)).length;
+    const count = state.items.filter((i) => i.type === key && inScope(i)).length;
     label.append(input, dot, el("span", layer.label), el("span", String(count), { class: "n" }));
     return label;
   }));
@@ -239,7 +293,7 @@ function renderFeed() {
     if (item === state.selected) { li.className = "sel"; selectedNode = li; }
     return li;
   });
-  if (!nodes.length) nodes.push(el("li", "Nothing to show for this selection."));
+  if (!nodes.length) nodes.push(el("li", state.country ? `Nothing in this list for ${state.country}.` : "Nothing to show for this selection."));
   $("feed").replaceChildren(...nodes);
   selectedNode?.scrollIntoView({ block: "nearest" });
 }
@@ -257,9 +311,13 @@ for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
   for (const b of document.querySelectorAll(`[data-${attr}]`)) {
     b.addEventListener("click", () => {
       state[key] = b.dataset[attr];
-      for (const o of document.querySelectorAll(`[data-${attr}]`)) o.setAttribute("aria-pressed", o === b);
-      glide(b.parentElement, true);
-      goHome();
+      if (key === "region") { state.country = null; syncFilter(); }
+      else {
+        for (const o of document.querySelectorAll("[data-view]")) o.setAttribute("aria-pressed", o === b);
+        glide(b.parentElement, true);
+      }
+      // Switching 2D/3D with a country picked only needs a redraw.
+      if (key === "view" && state.country) { center = [...center]; zoom = Math.max(1, zoom); redraw(); } else goHome();
     });
   }
 }
@@ -274,13 +332,16 @@ const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 function glide(seg, animate) {
   const on = seg.querySelector('[aria-pressed="true"]');
   const pill = seg.querySelector(".pill");
+  const hidden = pill.style.opacity === "0";
+  pill.style.opacity = on ? "1" : "0";
+  if (!on) return pill.getAnimations().forEach((a) => a.cancel());
   // Read the position before cancelling, so a tap during a glide continues from there.
   const from = { l: pill.offsetLeft, r: pill.offsetLeft + pill.offsetWidth };
   const to = { l: on.offsetLeft, r: on.offsetLeft + on.offsetWidth };
   pill.getAnimations().forEach((a) => a.cancel());
   pill.style.left = to.l + "px";
   pill.style.width = on.offsetWidth + "px";
-  if (!animate || calm.matches) return;
+  if (!animate || hidden || calm.matches) return;
   const right = to.l + to.r > from.l + from.r;
   const edge = (a, b, p) => p <= 1 ? a + (b - a) * p : b + Math.sign(b - a) * Math.min(Math.abs(b - a) * (p - 1), MAX_OVERSHOOT);
   const frames = LEAD.map((lead, i) => {
@@ -294,6 +355,7 @@ for (const seg of document.querySelectorAll(".seg")) new ResizeObserver(() => gl
 for (const b of document.querySelectorAll("[data-tab]")) {
   b.addEventListener("click", () => { state.tab = b.dataset.tab; renderFeed(); });
 }
+$("picked").addEventListener("click", () => { state.country = null; syncFilter(); goHome(); });
 $("zin").addEventListener("click", () => setZoom(zoom * 1.4));
 $("zout").addEventListener("click", () => setZoom(zoom / 1.4));
 $("reset").addEventListener("click", goHome);
@@ -316,9 +378,10 @@ new ResizeObserver(([entry]) => {
 getJSON("vendor/countries-110m.json").then((t) => { coarse = topojson.merge(t, t.objects.countries.geometries); }).catch(() => {});
 
 getJSON("vendor/countries-50m.json").then((topology) => {
-  const countries = topology.objects.countries;
-  land = topojson.merge(topology, countries.geometries);
-  borders = topojson.mesh(topology, countries, (a, b) => a !== b);
+  const shapes = topology.objects.countries;
+  land = topojson.merge(topology, shapes.geometries);
+  borders = topojson.mesh(topology, shapes, (a, b) => a !== b);
+  countries = topojson.feature(topology, shapes).features;
   redraw();
 }).catch(() => { $("status").textContent = "The map outline could not be loaded."; });
 
