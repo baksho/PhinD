@@ -1,4 +1,6 @@
-# PhD Map
+# Dr. Where
+
+Where to do your PhD in ML and biomedical AI: <https://baksho.github.io/dr-where/>
 
 A static map of ML and biomedical AI PhD programmes, labs, deadlines and conferences,
 Germany first, then the rest of Europe, the Middle East, North America and Asia-Pacific. No server, database or API key.
