@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A map of ML and biomedical AI PhD programmes, labs, deadlines and conferences worldwide, with Germany and Europe first.">
+<meta name="description" content="Find your PhD in AI/ML and Computational Biology: doctoral programs, positions, research labs, deadlines and conferences worldwide.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
 <title>PhinD</title>
 <link rel="icon" href="data:,">
@@ -11,20 +11,8 @@
 </head>
 <body>
 <header>
-  <h1>PhinD <span>Where to do your PhD in ML and biomedical AI</span></h1>
+  <h1>PhinD <span>Find your PhD in AI/ML and Computational Biology</span></h1>
   <p id="status" role="status">Loading data…</p>
-  <div class="seg" role="group" aria-label="Region">
-    <button data-region="de" aria-pressed="false">Germany</button>
-    <button data-region="europe" aria-pressed="true">Europe</button>
-    <button data-region="mena" aria-pressed="false">Middle East</button>
-    <button data-region="na" aria-pressed="false">North America</button>
-    <button data-region="apac" aria-pressed="false">Asia-Pacific</button>
-    <button data-region="all" aria-pressed="false">All</button>
-  </div>
-  <div class="seg" role="group" aria-label="Projection">
-    <button data-view="2d" aria-pressed="true">2D</button>
-    <button data-view="3d" aria-pressed="false">3D</button>
-  </div>
 </header>
 <main>
   <aside id="left">
@@ -38,6 +26,19 @@
   <section id="mapwrap">
     <canvas id="map" tabindex="0" aria-label="World map. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
     <div id="tip" hidden></div>
+    <div class="mapctl" id="mapctl">
+      <div class="seg" role="group" aria-label="Region">
+        <button data-region="europe" aria-pressed="false">Europe</button>
+        <button data-region="mena" aria-pressed="false">Middle East</button>
+        <button data-region="na" aria-pressed="false">North America</button>
+        <button data-region="apac" aria-pressed="false">Asia Pacific</button>
+        <button data-region="all" aria-pressed="true">All</button>
+      </div>
+      <div class="seg" role="group" aria-label="Projection">
+        <button data-view="2d" aria-pressed="false">2D</button>
+        <button data-view="3d" aria-pressed="true">3D</button>
+      </div>
+    </div>
     <div class="zoom">
       <button id="zin" aria-label="Zoom in">+</button>
       <button id="zout" aria-label="Zoom out">−</button>

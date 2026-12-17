@@ -1,15 +1,15 @@
 # PhinD
 
-Where to do your PhD in ML and biomedical AI: <https://baksho.github.io/phind/>
+Find your PhD in AI/ML and Computational Biology: <https://baksho.github.io/phind/>
 
-A static map of ML and biomedical AI PhD programmes, labs, deadlines and conferences,
-Germany first, then the rest of Europe, the Middle East, North America and Asia-Pacific. No server, database or API key.
+A static map of doctoral programs, positions, research labs, deadlines and conferences in AI/ML
+and computational biology, worldwide. No server, database or API key.
 
 ## Data
 
 `site/data/entries.json` is maintained by hand. Every entry has:
 
-- `source`: a page run by the organisation (for one conference, its official submission system)
+- `source`: a page run by the organisation (for some conferences, its official submission system)
 - `checked`: the date of the copy that was read
 - `via`: `page` (the page was opened and read) or `search excerpt` (only an excerpt was read)
 

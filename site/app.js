@@ -1,28 +1,29 @@
 "use strict";
 
 const LAYERS = {
-  programme:  { label: "PhD programmes", color: "#5ec8ff", on: true },
-  position:   { label: "Single positions", color: "#6fdc8c", on: true },
-  lab:        { label: "Labs", color: "#c68cff", on: true },
+  programme:  { label: "Doctoral Programs", color: "#5ec8ff", on: true },
+  position:   { label: "University positions", color: "#6fdc8c", on: true },
+  lab:        { label: "Research Labs", color: "#c68cff", on: true },
   conference: { label: "Conferences", color: "#ffb454", on: true },
 };
-const HOME = { de: { center: [10.4, 50.8], zoom: 9 }, europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
+const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
-const state = { region: "europe", view: "2d", tab: "programmes", items: [], selected: null };
+const state = { region: "all", view: "3d", tab: "programmes", items: [], selected: null };
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 const tip = document.getElementById("tip");
 const $ = (id) => document.getElementById(id);
 
-let width = 0, height = 0, zoom = HOME.europe.zoom, center = [...HOME.europe.center], frame = 0;
+let width = 0, height = 0, zoom = 1, center = [...HOME.all.center], frame = 0;
 let land = null, borders = null, coarse = null, dots = [];
 let movingUntil = 0, settle = 0;
 
 const projection = () => {
   if (state.view === "3d") {
-    return d3.geoOrthographic().scale((Math.min(width, height) / 2 - 16) * zoom)
-      .rotate([-center[0], -center[1]]).translate([width / 2, height / 2]).clipAngle(90);
+    const top = $("mapctl").offsetHeight + 8; // keep the globe clear of the toggles
+    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 12) * zoom)
+      .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2]).clipAngle(90);
   }
   const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
   const scale = base.scale() * zoom;
