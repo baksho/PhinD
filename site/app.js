@@ -2,7 +2,7 @@
 
 const LAYERS = {
   programme:  { label: "Doctoral Programs", color: "#5ec8ff", on: true },
-  position:   { label: "University positions", color: "#6fdc8c", on: true },
+  position:   { label: "University Positions", color: "#6fdc8c", on: true },
   lab:        { label: "Research Labs", color: "#c68cff", on: true },
   conference: { label: "Conferences", color: "#ffb454", on: true },
 };
@@ -61,18 +61,18 @@ function draw() {
     // Entries in the same city are fanned out so each stays clickable.
     const n = seen.get(item.city) || 0;
     seen.set(item.city, n + 1);
-    x += n * 9;
+    x += n * 7;
     if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
     ctx.beginPath();
-    ctx.arc(x, y, 6, 0, 2 * Math.PI);
+    ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
     ctx.fillStyle = LAYERS[item.type].color + "d9";
     ctx.fill();
-    dots.push({ x, y, r: 6, item });
+    dots.push({ x, y, r: 4.5, item });
   }
   const sel = state.selected && dots.find((d) => d.item === state.selected);
   if (sel) {
     ctx.beginPath();
-    ctx.arc(sel.x, sel.y, sel.r + 5, 0, 2 * Math.PI);
+    ctx.arc(sel.x, sel.y, sel.r + 4, 0, 2 * Math.PI);
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -106,7 +106,7 @@ let pinch = 0, travelled = 0;
 const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 const hit = ([x, y]) => {
   for (let i = dots.length - 1; i >= 0; i--) {
-    if (Math.hypot(dots[i].x - x, dots[i].y - y) <= Math.max(6, dots[i].r + 2)) return dots[i];
+    if (Math.hypot(dots[i].x - x, dots[i].y - y) <= Math.max(8, dots[i].r + 2)) return dots[i];
   }
   return null;
 };
@@ -258,9 +258,23 @@ for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
     b.addEventListener("click", () => {
       state[key] = b.dataset[attr];
       for (const o of document.querySelectorAll(`[data-${attr}]`)) o.setAttribute("aria-pressed", o === b);
+      glide(b.parentElement);
       goHome();
     });
   }
+}
+
+// Slide the highlight under the pressed option of a joined toggle.
+function glide(seg) {
+  const on = seg.querySelector('[aria-pressed="true"]');
+  const pill = seg.querySelector(".pill");
+  pill.style.width = on.offsetWidth + "px";
+  pill.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+for (const seg of document.querySelectorAll(".seg")) {
+  new ResizeObserver(() => glide(seg)).observe(seg);
+  // Animate only after the first placement, so nothing slides in on page load.
+  requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready")));
 }
 for (const b of document.querySelectorAll("[data-tab]")) {
   b.addEventListener("click", () => { state.tab = b.dataset.tab; renderFeed(); });
