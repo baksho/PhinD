@@ -11,9 +11,72 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENTRIES = json.loads((ROOT / "site/data/entries.json").read_text(encoding="utf-8"))
 # Add a host here only after confirming it belongs to the organisation itself.
 OFFICIAL = {
-    "imprs.is.mpg.de", "mcml.ai", "cispa.de", "bifold.berlin", "www.dkfz.de", "www.hidss4health.de",
-    "jobs.helmholtz-muenchen.de", "www.epfl.ch", "www.ox.ac.uk", "www.ucl.ac.uk", "phd.ista.ac.at",
-    "ellis.eu", "easychair.org", "ecmlpkdd.org", "icml.cc", "miccai.org",
+    "2027.midl.io",
+    "admissions.kaust.edu.sa",
+    "ai.ethz.ch",
+    "ai.stanford.edu",
+    "bair.berkeley.edu",
+    "bifold.berlin",
+    "cgis.kfupm.edu.sa",
+    "chil.ahli.cc",
+    "cispa.de",
+    "computing.vanderbilt.edu",
+    "cs.georgetown.edu",
+    "cse.mit.edu",
+    "easychair.org",
+    "ecmlpkdd.org",
+    "eecs.berkeley.edu",
+    "eliza.school",
+    "ellis.eu",
+    "en-exact-sciences.tau.ac.il",
+    "fcai.fi",
+    "graduate.technion.ac.il",
+    "gsse.ku.edu.tr",
+    "iclr.cc",
+    "icml.cc",
+    "imprs.is.mpg.de",
+    "institute-tue.ellis.eu",
+    "lamarr-institute.org",
+    "mbzuai.ac.ae",
+    "mcml.ai",
+    "miccai.org",
+    "mila.quebec",
+    "neurips.cc",
+    "nyuad.nyu.edu",
+    "phd.ista.ac.at",
+    "scads.ai",
+    "tuebingen.ai",
+    "vectorinstitute.ai",
+    "virtual.aistats.org",
+    "wasp-sweden.org",
+    "web.cs.toronto.edu",
+    "website.idiap.ch",
+    "www.aicentre.dk",
+    "www.amii.ca",
+    "www.bu.edu",
+    "www.colorado.edu",
+    "www.comp.nus.edu.sg",
+    "www.cs.cmu.edu",
+    "www.cs.cornell.edu",
+    "www.cs.ubc.ca",
+    "www.cs.washington.edu",
+    "www.dkfz.de",
+    "www.embl.org",
+    "www.epfl.ch",
+    "www.hbku.edu.qa",
+    "www.helmholtz-munich.de",
+    "www.hessian.ai",
+    "www.hidss4health.de",
+    "www.ku.ac.ae",
+    "www.mccormick.northwestern.edu",
+    "www.mpi-inf.mpg.de",
+    "www.ox.ac.uk",
+    "www.polyu.edu.hk",
+    "www.sabanciuniv.edu",
+    "www.turing.ac.uk",
+    "www.ualberta.ca",
+    "www.ucl.ac.uk",
+    "zuseschoolrelai.de",
 }
 
 
@@ -23,7 +86,7 @@ class EntriesTest(unittest.TestCase):
             for key in ("id", "type", "region", "name", "city", "status", "note", "source", "checked", "via"):
                 self.assertTrue(e.get(key), f"{e.get('id')}: {key}")
             self.assertIn(e["type"], {"programme", "position", "lab", "conference"})
-            self.assertIn(e["region"], {"de", "eu", "other"})
+            self.assertIn(e["region"], {"de", "eu", "mena", "na", "apac", "other"})
             self.assertIn(e["status"], {"open", "closed", "unknown"})
             self.assertIn(e["via"], {"page", "search excerpt"})
 
@@ -69,6 +132,10 @@ class EntriesTest(unittest.TestCase):
         a.ok(L.inRegion({ region: 'de' }, 'europe'));
         a.ok(!L.inRegion({ region: 'other' }, 'europe'));
         a.ok(!L.inRegion({ region: 'eu' }, 'de'));
+        a.ok(L.inRegion({ region: 'mena' }, 'mena'));
+        a.ok(!L.inRegion({ region: 'mena' }, 'europe'));
+        a.ok(!L.inRegion({ region: 'na' }, 'apac'));
+        a.ok(L.inRegion({ region: 'other' }, 'all'));
         const rows = L.upcoming(require('./site/data/entries.json'), t('2026-12-17T12:00:00Z'));
         a.ok(rows.length > 0);
         a.deepStrictEqual(rows.map(r => r.date), rows.map(r => r.date).sort());

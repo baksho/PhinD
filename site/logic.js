@@ -15,7 +15,9 @@ function statusOf(item, now) {
 }
 
 function inRegion(item, region) {
-  return region === "all" || (region === "de" ? item.region === "de" : item.region !== "other");
+  if (region === "all") return true;
+  if (region === "europe") return item.region === "de" || item.region === "eu";
+  return item.region === region;
 }
 
 function upcoming(items, now) {

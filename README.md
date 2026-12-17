@@ -1,7 +1,7 @@
 # PhD Map
 
 A static map of ML and biomedical AI PhD programmes, labs, deadlines and conferences,
-Germany first, then the rest of Europe. No server, database or API key.
+Germany first, then the rest of Europe, the Middle East, North America and Asia-Pacific. No server, database or API key.
 
 ## Data
 
@@ -9,7 +9,9 @@ Germany first, then the rest of Europe. No server, database or API key.
 
 - `source`: a page run by the organisation (for one conference, its official submission system)
 - `checked`: the date of the copy that was read
-- `via`: `page` (the page was fetched) or `search excerpt` (only an excerpt was read)
+- `via`: `page` (the page was opened and read) or `search excerpt` (only an excerpt was read)
+
+Lab entries only record that the official site was reachable.
 
 Nothing updates automatically. A passed deadline is shown as closed, but new calls and
 changed dates appear only when the file is edited. This is a partial list.

@@ -6,8 +6,8 @@ const LAYERS = {
   lab:        { label: "Labs", color: "#c68cff", on: true },
   conference: { label: "Conferences", color: "#ffb454", on: true },
 };
-const HOME = { de: { center: [10.4, 50.8], zoom: 9 }, europe: { center: [8, 50], zoom: 4.2 }, all: { center: [0, 0], zoom: 1 } };
-const REGION_ORDER = { de: 0, eu: 1, other: 2 };
+const HOME = { de: { center: [10.4, 50.8], zoom: 9 }, europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
+const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
 const state = { region: "europe", view: "2d", tab: "programmes", items: [], selected: null };
 const canvas = document.getElementById("map");
@@ -199,7 +199,8 @@ function feedRows() {
   const types = { programmes: ["programme", "position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
   const rank = { open: 0, unknown: 1, closed: 2 };
   return items.filter((i) => types.includes(i.type))
-    .sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())])
+    .sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())]
+      || (a.deadline || "9999").localeCompare(b.deadline || "9999"))
     .map((item) => ({ item }));
 }
 
