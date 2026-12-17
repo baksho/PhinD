@@ -190,8 +190,7 @@ function release(e) {
     if (country) return selectCountry(country.properties.name);
   }
   showTip(found && found.item.name, local(e));
-  // A marker sits on top of its country, so clicking it picks the country too.
-  if (found && found.item.country && found.item.country !== state.country) selectCountry(found.item.country);
+  // Clicking a marker only highlights it; a country filter is applied only by clicking the country itself.
   state.selected = found ? found.item : null;
   if (found) { state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes"; renderFeed(); }
   redraw();
