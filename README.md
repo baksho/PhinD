@@ -1,6 +1,6 @@
 # PhinD
 
-Find your PhD in AI/ML and Computational Biology: <https://baksho.github.io/phind/>
+Find your PhD in AI/ML and Computational Biology: <https://baksho.github.io/PhinD/>
 
 A static map of doctoral programs, positions, research labs, deadlines and conferences in AI/ML
 and computational biology, worldwide. No server, database or API key.
