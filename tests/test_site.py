@@ -76,6 +76,7 @@ OFFICIAL = {
     "jobs.dfki.de",
     "kdd2027.kdd.org",
     "kr.org",
+    "lacoco-lab.github.io",
     "lamarr-institute.org",
     "learningtheory.org",
     "lifelong-ml.cc",

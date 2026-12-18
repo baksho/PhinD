@@ -2727,5 +2727,20 @@
   "lon": 13.13,
   "lat": 52.39,
   "country": "Germany"
+ },
+ {
+  "id": "lacoco",
+  "type": "lab",
+  "region": "de",
+  "name": "Language, Computation and Cognition Lab (LaCoCo), Saarland University",
+  "city": "Saarbrücken",
+  "status": "open",
+  "note": "PI: Michael Hahn. Abilities, learning biases and interpretability of language models; computational cognition. The page says the lab is hiring PhD students, student assistants and postdocs for Fall 2027 or earlier.",
+  "source": "https://lacoco-lab.github.io/home/",
+  "checked": "2026-12-18",
+  "via": "page",
+  "lon": 7.04,
+  "lat": 49.25,
+  "country": "Germany"
  }
 ]
