@@ -18,7 +18,7 @@ const spot = new Map(); // entry -> its place (the middle of nearby entries) and
 const CC = { Argentina: "AR", Australia: "AU", Austria: "AT", Bahrain: "BH", Brazil: "BR", Canada: "CA", Denmark: "DK", Estonia: "EE", Finland: "FI", France: "FR", Germany: "DE", Greece: "GR", "Hong Kong": "HK", Iceland: "IS", Ireland: "IE", Israel: "IL", Italy: "IT", Japan: "JP", Macao: "MO", Netherlands: "NL", "New Zealand": "NZ", Portugal: "PT", Qatar: "QA", "Saudi Arabia": "SA", Singapore: "SG", "South Africa": "ZA", "South Korea": "KR", Sweden: "SE", Switzerland: "CH", Tunisia: "TN", Turkey: "TR", "United Arab Emirates": "AE", "United Kingdom": "GB", "United States of America": "US", Vietnam: "VN", Zambia: "ZM" };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
-const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null };
+const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null, sortKey: "default", sortDesc: false };
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 const tip = document.getElementById("tip");
@@ -301,13 +301,22 @@ $("allbtn").addEventListener("click", () => {
 
 const nextDate = (item) => deadlinesOf(item).filter((d) => d.kind !== "extra" && !isPast(d.date, Date.now())).map((d) => d.date).sort()[0] || "9999";
 
+// Name or start date, ascending or descending; ties fall back to the name. Entries without dates go last either way.
+function confCompare(a, b) {
+  const dir = state.sortDesc ? -1 : 1, byName = a.name.localeCompare(b.name, "en", { numeric: true });
+  if (state.sortKey === "name") return dir * byName;
+  if (!a.start !== !b.start) return a.start ? -1 : 1;
+  return dir * (a.start || "").localeCompare(b.start || "") || byName;
+}
+
 function feedRows() {
   const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
   if (state.tab === "deadlines") return upcoming(items, Date.now());
   const types = { programmes: ["programme", "position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
   const rank = { open: 0, unknown: 1, closed: 2 };
   return items.filter((i) => types.includes(i.type))
-    .sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())]
+    .sort((a, b) => state.tab === "conferences" && state.sortKey !== "default" ? confCompare(a, b)
+      : REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())]
       || (a.type === "conference" ? nextDate(a).localeCompare(nextDate(b)) || (a.start || "9999").localeCompare(b.start || "9999")
         : (a.deadline || "9999").localeCompare(b.deadline || "9999")))
     .map((item) => ({ item }));
@@ -383,6 +392,7 @@ function conferenceCard(item) {
 
 function renderFeed() {
   for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === state.tab);
+  $("sortbar").hidden = state.tab !== "conferences";
   let selectedNode = null;
   const nodes = feedRows().map(({ item, date, what }) => {
     if (item.type === "conference" && !date) {
@@ -850,3 +860,13 @@ getJSON("data/entries.json").then((items) => {
   $("status").textContent = `${items.length} entries · last checked ${day(latest)}`;
   renderLayers(); renderFeed(); redraw();
 }).catch(() => { $("status").textContent = "The entries could not be loaded."; });
+
+$("sortkey").addEventListener("change", (e) => { state.sortKey = e.target.value; renderFeed(); });
+$("sortdir").addEventListener("click", () => {
+  state.sortDesc = !state.sortDesc;
+  const b = $("sortdir"), word = state.sortDesc ? "descending" : "ascending";
+  b.textContent = state.sortDesc ? "\u2193" : "\u2191";
+  b.title = word[0].toUpperCase() + word.slice(1);
+  b.setAttribute("aria-label", "Sort direction: " + word);
+  renderFeed();
+});
