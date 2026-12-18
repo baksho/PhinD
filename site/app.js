@@ -9,9 +9,11 @@ const LAYERS = {
 const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
 const GLOW_MAX = 12;
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const LIGHT = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, rgbOf(l.color).join(",")]));
+// Push each colour away from grey so it still reads as its own colour under the glow.
+const vivid = (rgb) => { const m = (rgb[0] + rgb[1] + rgb[2]) / 3; return rgb.map((c) => Math.max(0, Math.min(255, Math.round(m + (c - m) * 1.4)))); };
+const LIGHT = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, vivid(rgbOf(l.color)).join(",")]));
 // the bright centre of each light: the layer colour mixed toward white
-const CORE = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, `rgb(${rgbOf(l.color).map((c) => Math.round(c + (255 - c) * .35)).join(",")})`]));
+const CORE = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, `rgb(${vivid(rgbOf(l.color)).map((c) => Math.round(c + (255 - c) * .12)).join(",")})`]));
 const spot = new Map(); // entry -> its place (the middle of nearby entries) and group
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
@@ -85,7 +87,7 @@ function draw() {
   }
   // Night-time city lights: a soft glow that adds up where lights overlap, with a bright core.
   // Zoomed out the lights are small and faint, so each one can still be told apart; zooming in lets them bloom.
-  const bloom = Math.max(0, Math.min(1, (zoom - 1) / 3)), GLOW_R = 5 + (GLOW_MAX - 5) * bloom, strength = .3 + .7 * bloom;
+  const bloom = Math.max(0, Math.min(1, (zoom - 1) / 3)), GLOW_R = 9 + (GLOW_MAX - 9) * bloom, strength = .85 + .15 * bloom;
   ctx.globalCompositeOperation = "lighter";
   for (const [x, y, type] of lit) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, GLOW_R);
