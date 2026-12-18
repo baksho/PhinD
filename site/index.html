@@ -13,6 +13,21 @@
 <header>
   <h1>PhinD <span>Find your PhD in AI/ML and Computational Biology</span></h1>
   <p id="status" role="status">Loading data…</p>
+  <div class="search" id="search">
+    <button class="sbtn" id="sbtn" type="button" aria-label="Search" aria-expanded="false" aria-controls="q">
+      <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="sfield">
+      <input id="q" type="text" placeholder="Search" aria-label="Search entries" autocomplete="off" spellcheck="false" tabindex="-1">
+      <span class="in" aria-hidden="true">in</span>
+      <select id="qscope" aria-label="Search in" tabindex="-1">
+        <option value="calls">PhD calls</option>
+        <option value="labs">Labs</option>
+        <option value="conferences">Conferences</option>
+        <option value="all" selected>All</option>
+      </select>
+    </div>
+  </div>
 </header>
 <main>
   <aside id="left">
@@ -27,22 +42,6 @@
     <canvas id="map" tabindex="0" aria-label="World map. Click a country to list only its entries. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
     <div id="tip" hidden></div>
     <div class="mapctl" id="mapctl">
-      <div class="stack">
-      <div class="search" id="search">
-        <button class="sbtn" id="sbtn" type="button" aria-label="Search" aria-expanded="false" aria-controls="q">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-        <div class="sfield">
-          <input id="q" type="text" placeholder="Search" aria-label="Search entries" autocomplete="off" spellcheck="false" tabindex="-1">
-          <span class="in" aria-hidden="true">in</span>
-          <select id="qscope" aria-label="Search in" tabindex="-1">
-            <option value="calls">PhD calls</option>
-            <option value="labs">Labs</option>
-            <option value="conferences">Conferences</option>
-            <option value="all" selected>All</option>
-          </select>
-        </div>
-      </div>
       <div class="seg" role="group" aria-label="Region">
         <span class="pill" aria-hidden="true"></span>
         <button data-region="europe" aria-pressed="false" data-label="Europe">Europe</button>
@@ -50,7 +49,6 @@
         <button data-region="na" aria-pressed="false" data-label="North America">North America</button>
         <button data-region="apac" aria-pressed="false" data-label="Asia Pacific">Asia Pacific</button>
         <button data-region="all" aria-pressed="true" data-label="All">All</button>
-      </div>
       </div>
       <div class="seg" role="group" aria-label="Projection">
         <span class="pill" aria-hidden="true"></span>

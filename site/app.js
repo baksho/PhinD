@@ -351,10 +351,24 @@ function applySearch() {
   renderLayers(); renderFeed(); redraw();
 }
 
-// The bar starts above the first region label and grows to the right, as far as the region buttons reach.
+// The round button sits in the header, over the "All" button; opened, the bar spans the region buttons and grows to the left.
+function placeSearch() {
+  const hr = searchBox.parentElement.getBoundingClientRect();
+  const seg = document.querySelector("[data-region]").parentElement.getBoundingClientRect();
+  const all = document.querySelector('[data-region="all"]').getBoundingClientRect();
+  const title = document.querySelector("h1").getBoundingClientRect();
+  const set = (k, v) => searchBox.style.setProperty(k, v + "px");
+  set("--cl", all.left + all.width / 2 - hr.left - 17);
+  // Never cover the PhinD name when the bar opens on a narrow screen.
+  const name = document.createRange(); name.selectNodeContents(document.querySelector("h1").firstChild);
+  const left = Math.max(seg.left, name.getBoundingClientRect().right + 10);
+  set("--ol", left - hr.left);
+  set("--ow", seg.right - left);
+  set("--top", title.top - hr.top + 11.5 - 17);
+  searchBox.classList.add("placed");
+}
 function openSearch() {
-  const room = searchBox.parentElement.clientWidth - parseFloat(getComputedStyle(searchBox).marginLeft);
-  searchBox.style.setProperty("--sw", Math.min(room, 360) + "px");
+  placeSearch();
   searchBox.classList.add("open");
   $("sbtn").setAttribute("aria-expanded", "true");
   qInput.tabIndex = qScope.tabIndex = 0;
@@ -371,6 +385,11 @@ qInput.addEventListener("input", applySearch);
 qScope.addEventListener("change", applySearch);
 searchBox.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSearch(true); $("sbtn").focus(); } });
 // Leaving the bar with nothing typed folds it back into the round button.
+window.addEventListener("resize", placeSearch);
+new ResizeObserver(placeSearch).observe(document.querySelector("header"));
+document.fonts.ready.then(placeSearch);
+placeSearch();
+requestAnimationFrame(() => requestAnimationFrame(() => searchBox.classList.add("ready")));
 searchBox.addEventListener("focusout", (e) => {
   if (!searchBox.contains(e.relatedTarget) && !qInput.value.trim()) closeSearch(false);
 });

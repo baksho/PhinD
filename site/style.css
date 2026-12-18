@@ -82,15 +82,17 @@ h1 span { margin-left: 8px; font-size: 12px; font-weight: 400; opacity: .65; }
 
 /* search: a round button above the region buttons, level with the first label; it grows to the right */
 .mapctl { --bpad: 13px; }
-.mapctl .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: max-content; max-width: 100%; }
-.mapctl .stack .seg { height: 34px; }
+.mapctl .seg { height: 34px; }
 .mapctl .seg button { height: 28px; padding-top: 0; padding-bottom: 0; padding-left: var(--bpad); padding-right: var(--bpad); }
-.search { position: relative; flex: none; margin-left: calc(3px + var(--bpad)); width: 34px; height: 34px; border-radius: 999px; background: #1a2533; overflow: hidden; pointer-events: auto;
-  box-shadow: inset 0 0 0 1px transparent;
-  transition: width .38s cubic-bezier(.22, 1, .36, 1), box-shadow .2s, background .2s; }
-.search.open { width: var(--sw); box-shadow: inset 0 0 0 1px #35495f, 0 2px 10px #0006; background: #151f2c; }
+header { position: relative; }
+.search { position: absolute; z-index: 5; left: var(--cl, 0); top: var(--top, 3px); width: 34px; height: 34px; border-radius: 999px; background: #1a2533; overflow: hidden; visibility: hidden;
+  box-shadow: inset 0 0 0 1px #223040;
+  }
+.search.ready { transition: left .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), box-shadow .2s, background .2s; }
+.search.placed { visibility: visible; }
+.search.open { left: var(--ol); width: var(--ow); box-shadow: inset 0 0 0 1px #35495f, 0 2px 10px #0006; background: #151f2c; }
 .search:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 2px 10px #0006; }
-.mapctl .sbtn { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--dim); }
+.search .sbtn { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--dim); }
 .sbtn svg { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
 .sbtn:hover, .search.open .sbtn { color: var(--accent); }
 .sfield { position: absolute; left: 34px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .15s; min-width: 0; }
