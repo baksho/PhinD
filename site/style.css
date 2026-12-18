@@ -41,7 +41,7 @@ label.layer .n { margin-left: auto; color: var(--dim); font-variant-numeric: tab
 #feed a:hover { color: var(--accent); }
 #feed .meta { color: var(--dim); font-size: 11px; display: flex; gap: 8px; align-items: center; }
 #feed .meta button { font-size: 11px; padding: 0 6px; margin-left: auto; }
-footer { padding: 5px 14px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); }
+footer { display: flex; justify-content: space-between; gap: 12px; padding: 5px 14px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); }
 footer a { color: var(--dim); }
 @media (max-width: 900px) {
   body { height: auto; }
