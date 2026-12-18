@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/social-preview.svg" alt="PhinD" height="90">
+<img src="docs/social-preview.png" alt="PhinD" height="90">
 
 **Find your PhD in AI/ML and Computational Biology.**
 
