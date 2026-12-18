@@ -355,23 +355,60 @@ function groupByDeadline(items) {
 const countText = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const mapPoint = (e) => { const b = $("mapwrap").getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 
+// The three corner charts are floating widgets: drag by the title, resize from the corner,
+// double-click the title to put one back. Each one draws itself to fit its current size.
+const WIDGETS = { timeline: [150, 58], bars: [110, 54], donut: [130, 62] };
+const wbody = (id) => $(id).querySelector(".vb");
+const wtitle = (id) => $(id).querySelector(".vt");
+const boxOf = (id) => { const n = $(id); return { x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight }; };
+function place(id, b) {
+  const n = $(id), W = $("mapwrap").clientWidth, H = $("mapwrap").clientHeight, [minW, minH] = WIDGETS[id];
+  const w = Math.max(minW, Math.min(b.w, W - 4)), h = Math.max(minH, Math.min(b.h, H - 4));
+  Object.assign(n.style, { left: Math.max(2, Math.min(b.x, W - w - 2)) + "px", top: Math.max(2, Math.min(b.y, H - h - 2)) + "px", width: w + "px", height: h + "px", right: "auto", bottom: "auto" });
+}
+const saved = (() => { try { return JSON.parse(localStorage.getItem("phind-widgets")) || {}; } catch { return {}; } })();
+const keep = () => { try { localStorage.setItem("phind-widgets", JSON.stringify(saved)); } catch {} };
+
+for (const id of Object.keys(WIDGETS)) {
+  const n = $(id), title = el("div", null, { class: "vt", title: "Drag to move. Double-click to reset." });
+  n.replaceChildren(title, el("div", null, { class: "vb" }), el("div", null, { class: "grip", title: "Drag to resize" }));
+  const drag = (el0, onMove) => el0.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    el0.setPointerCapture(e.pointerId);
+    const start = boxOf(id), x0 = e.clientX, y0 = e.clientY;
+    const move = (m) => { place(id, onMove(start, m.clientX - x0, m.clientY - y0)); };
+    const end = () => { el0.removeEventListener("pointermove", move); el0.removeEventListener("pointerup", end); el0.removeEventListener("pointercancel", end); saved[id] = boxOf(id); keep(); };
+    el0.addEventListener("pointermove", move); el0.addEventListener("pointerup", end); el0.addEventListener("pointercancel", end);
+  });
+  drag(title, (b, dx, dy) => ({ ...b, x: b.x + dx, y: b.y + dy }));
+  drag(n.querySelector(".grip"), (b, dx, dy) => ({ ...b, w: b.w + dx, h: b.h + dy }));
+  title.addEventListener("dblclick", () => { n.removeAttribute("style"); delete saved[id]; keep(); });
+  if (saved[id]) place(id, saved[id]);
+}
+// Keep moved widgets inside the map when it changes size.
+new ResizeObserver(() => { for (const id of Object.keys(WIDGETS)) if ($(id).style.left) place(id, boxOf(id)); }).observe($("mapwrap"));
+
 // Top left: the coming 90 days, one mark per day with a deadline.
 function renderTimeline() {
-  const now = Date.now(), t0 = utc(ymd(new Date())), W = 260, X0 = 4, X1 = W - 4, AX = 34;
+  const box = wbody("timeline"), W = box.clientWidth, H = box.clientHeight;
+  if (W < 20 || H < 20) return;
+  const now = Date.now(), t0 = utc(ymd(new Date())), X0 = 4, X1 = W - 4, AX = H - 12;
   const x = (off) => X0 + Math.max(0, off) / 90 * (X1 - X0);
   const days = [...calMap].filter(([date]) => !isPast(date, now) && (utc(date) - t0) / DAY_MS <= 90);
   const total = days.reduce((n, [, list]) => n + list.length, 0);
-  const s = svg("svg", { viewBox: `0 0 ${W} 46`, role: "img", "aria-label": `${countText(total, "deadline", "deadlines")} in the next 90 days` });
+  const s = svg("svg", { width: W, height: H, role: "img", "aria-label": `${countText(total, "deadline", "deadlines")} in the next 90 days` });
   s.append(svg("line", { x1: X0, x2: X1, y1: AX, y2: AX, stroke: "#35495f" }));
   for (let d = 0; d <= 90; d++) {
     const date = new Date(t0 + d * DAY_MS);
     if (date.getUTCDate() !== 1 && d !== 0) continue;
-    const label = svg("text", { x: x(d), y: 45, "text-anchor": d === 0 ? "start" : "middle" });
+    const label = svg("text", { x: x(d), y: H - 3, "text-anchor": d === 0 ? "start" : "middle" });
     label.textContent = d === 0 ? "today" : MONTHS[date.getUTCMonth()];
     s.append(svg("line", { x1: x(d), x2: x(d), y1: AX, y2: AX + 4, stroke: "#5b7189" }), label);
   }
+  const room = Math.max(6, AX - 3), base = Math.max(6, room * 0.35), step = base * 0.6;
   for (const [date, list] of days) {
-    const px = x((utc(date) - t0) / DAY_MS), len = Math.min(26, 9 + 6 * (list.length - 1));
+    const px = x((utc(date) - t0) / DAY_MS), len = Math.min(room, base + step * (list.length - 1));
     s.append(svg("line", { x1: px, x2: px, y1: AX, y2: AX - len, stroke: LAYERS[list[0].type].color, "stroke-width": 2.5, "stroke-linecap": "round" }));
     const hit = svg("rect", { x: px - 5, width: 10, y: 0, height: AX + 4, class: "hit" });
     hit.addEventListener("pointermove", (e) => showTip(`${day(date)}\n` + list.map((i) => "• " + i.name).join("\n"), mapPoint(e)));
@@ -384,36 +421,45 @@ function renderTimeline() {
     });
     s.append(hit);
   }
-  const title = el("div", `Next 90 days · ${countText(total, "deadline", "deadlines")}`, { class: "vt" });
-  $("timeline").replaceChildren(title, s);
+  wtitle("timeline").textContent = `Next 90 days · ${countText(total, "deadline", "deadlines")}`;
+  box.replaceChildren(s);
 }
 
 // Bottom left: entries per country under the current filters; a click picks the country.
 function renderBars() {
+  const box = wbody("bars"), H = box.clientHeight;
+  if (H < 10) return;
   const counts = new Map();
   for (const i of state.items) {
     if (i.country && LAYERS[i.type].on && inRegion(i, state.region) && inSearch(i)) counts.set(i.country, (counts.get(i.country) || 0) + 1);
   }
-  let top = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+  const rowsFit = Math.max(1, Math.min(14, Math.floor(H / 17)));
+  const top = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, rowsFit);
   if (state.country && counts.has(state.country) && !top.some(([c]) => c === state.country)) top[top.length - 1] = [state.country, counts.get(state.country)];
-  const max = Math.max(1, ...top.map(([, n]) => n));
-  const rows = top.map(([country, n]) => {
+  const max = Math.max(1, ...top.map(([, n]) => n)), rowH = Math.min(26, H / Math.max(1, top.length));
+  box.style.setProperty("--rh", Math.max(15, rowH) + "px");
+  box.style.fontSize = Math.max(10, Math.min(13, rowH - 6)) + "px";
+  wtitle("bars").textContent = "Entries by country";
+  box.replaceChildren(...top.map(([country, n]) => {
     const b = el("button", null, { type: "button", "aria-pressed": country === state.country, "aria-label": `${country}: ${countText(n, "entry", "entries")}. Show only this country.`, title: country });
     b.style.setProperty("--w", Math.round(n / max * 100) + "%");
     b.append(el("span", country), el("span", String(n), { class: "n" }));
     b.addEventListener("click", () => selectCountry(country === state.country ? null : country));
     return b;
-  });
-  $("bars").replaceChildren(...(rows.length ? [el("div", "Entries by country", { class: "vt" }), ...rows] : []));
+  }));
 }
 
-// Top right: how the PhD calls under the current filters stand.
+// Top right: how the PhD calls under the current filters stand; the legend sits beside the ring.
 function renderDonut() {
+  const box = wbody("donut"), W = box.clientWidth, H = box.clientHeight;
+  if (W < 20 || H < 20) return;
   const now = Date.now(), calls = shown().filter((i) => i.type === "programme" || i.type === "position");
+  wtitle("donut").textContent = "PhD calls";
   const parts = [["open", "#6fdc8c", "open"], ["closed", "#5a6b7d", "closed"], ["unknown", "#ffb454", "not stated"]]
     .map(([key, color, label]) => [color, label, calls.filter((i) => statusOf(i, now) === key).length]);
-  if (!calls.length) return $("donut").replaceChildren();
-  const R = 19, C = 2 * Math.PI * R, s = svg("svg", { viewBox: "0 0 54 54", role: "img", "aria-label": parts.map(([, l, n]) => `${n} ${l}`).join(", ") });
+  if (!calls.length) return box.replaceChildren(el("div", "No calls for this selection."));
+  const size = Math.max(30, Math.min(H, W * 0.42)), R = 19, C = 2 * Math.PI * R;
+  const s = svg("svg", { viewBox: "0 0 54 54", width: size, height: size, role: "img", "aria-label": parts.map(([, l, n]) => `${n} ${l}`).join(", ") });
   let at = 0;
   for (const [color, , n] of parts) {
     if (!n) continue;
@@ -425,12 +471,17 @@ function renderDonut() {
   mid.textContent = calls.length;
   s.append(mid);
   const legend = el("div", null, { class: "lg" });
+  legend.style.fontSize = Math.max(8, Math.min(14, size / 5.2, (W - size - 14) / 11)) + "px";
   for (const [color, label, n] of parts) {
-    const row = el("div", `${n} ${label}`);
-    const dot = el("i"); dot.style.background = color; row.prepend(dot);
+    const row = el("div", `${n} ${label}`), dot = el("i");
+    dot.style.background = color; row.prepend(dot);
     legend.append(row);
   }
-  $("donut").replaceChildren(el("div", "PhD calls", { class: "vt", style: "width:100%" }), s, legend);
+  box.replaceChildren(s, legend);
+}
+// Redraw a chart when its box is resized.
+for (const [id, draw] of [["timeline", renderTimeline], ["bars", renderBars], ["donut", renderDonut]]) {
+  new ResizeObserver(() => draw()).observe(wbody(id));
 }
 
 // Left panel: a month grid; a day with a deadline is circled, lit while it is ahead and dark once over.

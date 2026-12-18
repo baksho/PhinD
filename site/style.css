@@ -122,7 +122,7 @@ header { position: relative; }
 .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
 .calgrid .wd { font-size: 10px; color: var(--dim); padding: 2px 0; }
 .calgrid .d { aspect-ratio: 1; display: grid; place-items: center; font-size: 11px; color: var(--dim); border-radius: 50%; border: 1px solid transparent; padding: 0; background: transparent; min-width: 0; }
-.calgrid .d.today { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.calgrid .d.today { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .calgrid button.d { cursor: pointer; font-weight: 700; }
 .calgrid .d.past { color: #6d7d8f; background: #0d141c; border-color: #2c3a4a; }
 .calgrid .d.up { color: #bff1ff; background: #38d4ff24; border-color: #38d4ff; box-shadow: 0 0 5px #38d4ffaa, 0 0 12px #38d4ff55; text-shadow: 0 0 6px #38d4ff; }
@@ -137,23 +137,28 @@ header { position: relative; }
 #daypop .sub { color: var(--dim); font-size: 11px; }
 #daypop .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 
-/* small charts in the corners of the map */
+/* floating widgets in the corners of the map: drag by the title, resize from the corner */
 #tip { z-index: 6; white-space: pre-line; }
-.viz { position: absolute; z-index: 2; background: #0b1017b8; border: 1px solid #223040; border-radius: 8px; padding: 6px 8px; font-size: 10px; color: var(--dim); }
-.viz:empty { display: none; }
-.viz .vt { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
-#timeline { left: 10px; top: 10px; }
-#timeline svg { display: block; width: 260px; height: 46px; }
+.viz { position: absolute; z-index: 2; display: flex; flex-direction: column; background: #0b1017c8; border: 1px solid #223040; border-radius: 8px; padding: 6px 8px 8px; font-size: 10px; color: var(--dim); min-width: 0; }
+.viz .vt { flex: none; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; cursor: grab; touch-action: none; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viz .vt:active { cursor: grabbing; }
+.viz .vb { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
+.viz .grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 55%, #5b7189 55% 62%, transparent 62% 72%, #5b7189 72% 79%, transparent 79%); border-bottom-right-radius: 8px; opacity: .8; }
+.viz .grip:hover { opacity: 1; }
+#timeline { left: 10px; top: 10px; width: 280px; height: 84px; }
+#timeline svg { display: block; }
 #timeline .hit { fill: transparent; cursor: pointer; }
 #timeline text { fill: var(--dim); font-size: 9px; }
-#bars { left: 10px; bottom: 46px; width: 160px; }
-#bars button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%; padding: 0 3px; margin: 1px 0; border: 0; background: linear-gradient(90deg, #2a4258 var(--w), transparent var(--w)); font-size: 10px; text-align: left; line-height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#bars { left: 10px; bottom: 46px; width: 170px; height: 130px; }
+#bars .vb { display: flex; flex-direction: column; }
+#bars button { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; height: var(--rh, 16px); padding: 0 4px; margin: 0; border: 0; background: linear-gradient(90deg, #2a4258 var(--w), transparent var(--w)); font-size: inherit; text-align: left; color: var(--dim); }
 #bars button:hover { color: var(--text); }
+#bars button span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #bars button[aria-pressed="true"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); background: linear-gradient(90deg, #2f5a7a var(--w), transparent var(--w)); }
-#bars button span:first-child { overflow: hidden; text-overflow: ellipsis; }
 #bars .n { color: var(--text); font-variant-numeric: tabular-nums; }
-#donut { right: 10px; top: 96px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 150px; }
-#donut svg { width: 54px; height: 54px; flex: none; }
+#donut { right: 10px; top: 96px; width: 210px; height: 96px; }
+#donut .vb { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+#donut svg { flex: none; }
 #donut .lg div { white-space: nowrap; }
 #donut .lg i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 @container (max-width: 780px) { .viz { display: none; } }
