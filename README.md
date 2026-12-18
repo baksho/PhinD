@@ -1,6 +1,6 @@
 <div align="center">
 
-# PhinD
+<img src="docs/logo-light.svg" alt="PhinD" height="90">
 
 **Find your PhD in AI/ML and Computational Biology.**
 
