@@ -162,3 +162,8 @@ header { position: relative; }
 #donut .lg div { white-space: nowrap; }
 #donut .lg i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 @container (max-width: 780px) { .viz { display: none; } }
+
+.lh { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.lh h2 { margin: 0; }
+#allbtn { padding: 1px 8px; font-size: 10px; border-radius: 999px; color: var(--dim); background: transparent; }
+#allbtn:hover { color: var(--accent); border-color: var(--accent); }

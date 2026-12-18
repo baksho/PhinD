@@ -7,7 +7,7 @@ const LAYERS = {
   conference: { label: "Conferences", color: "#ffb454", on: true },
 };
 const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
-const GLOW_R = 12;
+const GLOW_MAX = 12;
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const LIGHT = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, rgbOf(l.color).join(",")]));
 // the bright centre of each light: the layer colour mixed toward white
@@ -84,11 +84,13 @@ function draw() {
     dots.push({ x, y, r: 4.5, item });
   }
   // Night-time city lights: a soft glow that adds up where lights overlap, with a bright core.
+  // Zoomed out the lights are small and faint, so each one can still be told apart; zooming in lets them bloom.
+  const bloom = Math.max(0, Math.min(1, (zoom - 1) / 3)), GLOW_R = 5 + (GLOW_MAX - 5) * bloom, strength = .3 + .7 * bloom;
   ctx.globalCompositeOperation = "lighter";
   for (const [x, y, type] of lit) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, GLOW_R);
-    g.addColorStop(0, `rgba(${LIGHT[type]},.62)`);
-    g.addColorStop(.35, `rgba(${LIGHT[type]},.2)`);
+    g.addColorStop(0, `rgba(${LIGHT[type]},${.62 * strength})`);
+    g.addColorStop(.35, `rgba(${LIGHT[type]},${.2 * strength})`);
     g.addColorStop(1, `rgba(${LIGHT[type]},0)`);
     ctx.fillStyle = g;
     ctx.fillRect(x - GLOW_R, y - GLOW_R, GLOW_R * 2, GLOW_R * 2);
@@ -277,8 +279,15 @@ function renderLayers() {
     label.append(input, dot, el("span", layer.label), el("span", String(count), { class: "n" }));
     return label;
   }));
+  const all = Object.values(LAYERS).every((l) => l.on);
+  $("allbtn").textContent = all ? "Deselect all" : "Select all";
   renderViz();
 }
+$("allbtn").addEventListener("click", () => {
+  const on = !Object.values(LAYERS).every((l) => l.on);
+  for (const l of Object.values(LAYERS)) l.on = on;
+  renderLayers(); renderFeed(); redraw();
+});
 
 function feedRows() {
   const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
