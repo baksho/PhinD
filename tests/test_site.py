@@ -204,6 +204,13 @@ class EntriesTest(unittest.TestCase):
                 self.assertLessEqual(e["start"], e["end"])
             if "deadline" in e:
                 self.assertTrue(e.get("deadline_label"), e["id"])
+            for d in e.get("deadlines", []):
+                dt.date.fromisoformat(d["date"])
+                self.assertIn(d["kind"], {"abstract", "paper", "extra"}, e["id"])
+                if d["kind"] == "extra":
+                    self.assertTrue(d.get("label"), e["id"])
+            if e["type"] == "conference":
+                self.assertTrue(e.get("area"), e["id"])
 
     def test_coordinates(self):
         for e in ENTRIES:
@@ -230,6 +237,9 @@ class EntriesTest(unittest.TestCase):
         a.strictEqual(L.statusOf(call, t('2027-01-07T11:59:00Z')), 'open');
         a.strictEqual(L.statusOf(call, t('2027-01-07T12:00:00Z')), 'closed');
         a.strictEqual(L.statusOf({ type: 'conference', status: 'open' }, 0), 'unknown');
+        const conf = { type: 'conference', deadlines: [{ kind: 'abstract', date: '2027-01-06' }, { kind: 'paper', date: '2027-01-20' }, { kind: 'extra', date: '2028-01-01' }] };
+        a.strictEqual(L.statusOf(conf, t('2027-01-10T00:00:00Z')), 'open');
+        a.strictEqual(L.statusOf(conf, t('2027-01-23T00:00:00Z')), 'closed');
         a.ok(L.inRegion({ region: 'de' }, 'europe'));
         a.ok(!L.inRegion({ region: 'other' }, 'europe'));
         a.ok(!L.inRegion({ region: 'eu' }, 'de'));

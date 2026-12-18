@@ -189,11 +189,17 @@
   "via": "page",
   "lon": 12.58,
   "lat": 55.64,
-  "deadline": "2027-01-14",
-  "deadline_label": "Proceedings submission",
   "start": "2027-07-18",
   "end": "2027-07-22",
-  "country": "Denmark"
+  "country": "Denmark",
+  "area": "Computational Biology",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-01-14",
+    "label": "Proceedings submission"
+   }
+  ]
  },
  {
   "id": "ecmlpkdd-2027",
@@ -210,7 +216,8 @@
   "lat": 51.44,
   "start": "2027-08-30",
   "end": "2027-09-03",
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "area": "AI/ML"
  },
  {
   "id": "icml-2027",
@@ -225,11 +232,21 @@
   "via": "page",
   "lon": -43.39,
   "lat": -22.98,
-  "deadline": "2027-01-14",
-  "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-07-31",
   "end": "2027-08-06",
-  "country": "Brazil"
+  "country": "Brazil",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-01-14",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-01-22"
+   }
+  ]
  },
  {
   "id": "miccai-2027",
@@ -246,7 +263,8 @@
   "lat": -36.85,
   "start": "2027-09-26",
   "end": "2027-10-01",
-  "country": "New Zealand"
+  "country": "New Zealand",
+  "area": "Medical Image Computing"
  },
  {
   "id": "kaust",
@@ -745,13 +763,19 @@
   "source": "https://virtual.aistats.org/Conferences/2027/SubmissionFAQ",
   "checked": "2026-12-17",
   "via": "page",
-  "deadline": "2026-10-06",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-03",
   "end": "2027-05-06",
   "lon": -73.57,
   "lat": 45.5,
-  "country": "Canada"
+  "country": "Canada",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-06",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "iclr-2027",
@@ -764,19 +788,25 @@
   "source": "https://iclr.cc/Conferences/2027/CallForPapers",
   "checked": "2026-12-17",
   "via": "page",
-  "deadline": "2026-09-25",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-04-26",
   "end": "2027-04-30",
   "lon": -119.42,
   "lat": 36.78,
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-09-25",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "chil-2027",
   "type": "conference",
   "region": "na",
-  "name": "CHIL 2027 (health, inference and learning)",
+  "name": "CHIL 2027",
   "city": "Chicago",
   "status": "unknown",
   "note": "28-30 June. No submission deadline on the page read.",
@@ -787,13 +817,14 @@
   "end": "2027-06-30",
   "lon": -87.63,
   "lat": 41.88,
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "AI in Healthcare"
  },
  {
   "id": "midl-2027",
   "type": "conference",
   "region": "eu",
-  "name": "MIDL 2027 (medical imaging with deep learning)",
+  "name": "MIDL 2027",
   "city": "Porto",
   "status": "unknown",
   "note": "14-16 July. No submission deadline on the page read.",
@@ -804,7 +835,8 @@
   "end": "2027-07-16",
   "lon": -8.6,
   "lat": 41.18,
-  "country": "Portugal"
+  "country": "Portugal",
+  "area": "Medical Imaging"
  },
  {
   "id": "neurips-2027",
@@ -816,7 +848,8 @@
   "note": "The organisers list only the continent so far.",
   "source": "https://neurips.cc/Conferences/FutureMeetings",
   "checked": "2026-12-17",
-  "via": "page"
+  "via": "page",
+  "area": "AI/ML"
  },
  {
   "id": "helmholtz-icb",
@@ -1086,11 +1119,17 @@
   "via": "page",
   "lon": -73.57,
   "lat": 45.5,
-  "deadline": "2026-07-28",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-02-16",
   "end": "2027-02-23",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-07-28",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "ijcai-2027",
@@ -1105,11 +1144,21 @@
   "via": "page",
   "lon": 135.77,
   "lat": 35.01,
-  "deadline": "2027-01-04",
-  "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-08-07",
   "end": "2027-08-13",
-  "country": "Japan"
+  "country": "Japan",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-01-04",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-01-11"
+   }
+  ]
  },
  {
   "id": "ecai-2027",
@@ -1124,11 +1173,21 @@
   "via": "page",
   "lon": 23.73,
   "lat": 37.98,
-  "deadline": "2027-04-26",
-  "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-10-02",
   "end": "2027-10-07",
-  "country": "Greece"
+  "country": "Greece",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-04-26",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-04-30"
+   }
+  ]
  },
  {
   "id": "colt-2027",
@@ -1143,11 +1202,18 @@
   "via": "page",
   "lon": 139.75,
   "lat": 35.68,
-  "deadline": "2027-01-29",
-  "deadline_label": "Submission deadline (AoE)",
   "start": "2027-06-28",
   "end": "2027-07-02",
-  "country": "Japan"
+  "country": "Japan",
+  "area": "Learning Theory",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-01-29",
+    "label": "Submission deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "alt-2027",
@@ -1162,11 +1228,17 @@
   "via": "page",
   "lon": 4.49,
   "lat": 52.16,
-  "deadline": "2026-10-12",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-03-09",
   "end": "2027-03-12",
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "area": "Learning Theory",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-12",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "uai-2027",
@@ -1181,11 +1253,17 @@
   "via": "page",
   "lon": -79.38,
   "lat": 43.65,
-  "deadline": "2027-02-26",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-08-16",
   "end": "2027-08-20",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-02-26",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "clear-2027",
@@ -1200,11 +1278,17 @@
   "via": "page",
   "lon": 2.36,
   "lat": 48.85,
-  "deadline": "2026-11-16",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-03",
   "end": "2027-05-05",
-  "country": "France"
+  "country": "France",
+  "area": "Causal Learning",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-11-16",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "cpal-2027",
@@ -1219,11 +1303,18 @@
   "via": "page",
   "lon": 139.75,
   "lat": 35.68,
-  "deadline": "2026-12-17",
-  "deadline_label": "Proceedings deadline (AoE)",
   "start": "2027-03-23",
   "end": "2027-03-26",
-  "country": "Japan"
+  "country": "Japan",
+  "area": "AI/ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-12-17",
+    "label": "Proceedings deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "satml-2027",
@@ -1240,7 +1331,14 @@
   "lat": 64.15,
   "start": "2027-05-03",
   "end": "2027-05-06",
-  "country": "Iceland"
+  "country": "Iceland",
+  "area": "Trustworthy ML",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-09-29"
+   }
+  ]
  },
  {
   "id": "facct-2027",
@@ -1257,7 +1355,14 @@
   "lat": 41.14,
   "start": "2027-06-21",
   "end": "2027-06-24",
-  "country": "Portugal"
+  "country": "Portugal",
+  "area": "Responsible AI",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-11-03"
+   }
+  ]
  },
  {
   "id": "mlsys-2027",
@@ -1272,11 +1377,17 @@
   "via": "page",
   "lon": -122.2,
   "lat": 47.61,
-  "deadline": "2026-10-30",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-21",
   "end": "2027-06-25",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "ML Systems",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-30",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "ijcnn-2027",
@@ -1291,11 +1402,17 @@
   "via": "page",
   "lon": 18.42,
   "lat": -33.92,
-  "deadline": "2027-01-31",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-14",
   "end": "2027-06-18",
-  "country": "South Africa"
+  "country": "South Africa",
+  "area": "Neural Networks",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-01-31",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "kr-2027",
@@ -1312,7 +1429,8 @@
   "lat": -34.6,
   "start": "2027-09-21",
   "end": "2027-09-24",
-  "country": "Argentina"
+  "country": "Argentina",
+  "area": "Knowledge Representation"
  },
  {
   "id": "icaps-2027",
@@ -1327,11 +1445,17 @@
   "via": "page",
   "lon": -81.03,
   "lat": 34,
-  "deadline": "2026-12-14",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-27",
   "end": "2027-07-02",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Planning",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-12-14",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "aamas-2027",
@@ -1346,11 +1470,17 @@
   "via": "page",
   "lon": 105.85,
   "lat": 21.03,
-  "deadline": "2026-10-08",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-03",
   "end": "2027-05-07",
-  "country": "Vietnam"
+  "country": "Vietnam",
+  "area": "Multiagent Systems",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-08",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "cvpr-2027",
@@ -1365,11 +1495,17 @@
   "via": "page",
   "lon": -122.33,
   "lat": 47.61,
-  "deadline": "2026-11-16",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-06-20",
   "end": "2027-06-24",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Computer Vision",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-11-16",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "iccv-2027",
@@ -1386,7 +1522,8 @@
   "lat": 22.32,
   "start": "2027-10-03",
   "end": "2027-10-07",
-  "country": "Hong Kong"
+  "country": "Hong Kong",
+  "area": "Computer Vision"
  },
  {
   "id": "wacv-2027",
@@ -1403,7 +1540,8 @@
   "lat": 28.37,
   "start": "2027-01-04",
   "end": "2027-01-08",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Computer Vision"
  },
  {
   "id": "acl-2027",
@@ -1418,11 +1556,18 @@
   "via": "page",
   "lon": 135.77,
   "lat": 35.01,
-  "deadline": "2027-01-04",
-  "deadline_label": "ARR submission (AoE)",
   "start": "2027-08-17",
   "end": "2027-08-22",
-  "country": "Japan"
+  "country": "Japan",
+  "area": "NLP",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-01-04",
+    "label": "ARR submission deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "naacl-2027",
@@ -1437,11 +1582,23 @@
   "via": "page",
   "lon": -122.42,
   "lat": 37.77,
-  "deadline": "2026-12-23",
-  "deadline_label": "ARR commitment (AoE)",
   "start": "2027-06-01",
   "end": "2027-06-05",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "NLP",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-12-23",
+    "label": "ARR commitment deadline",
+    "tz": "AoE"
+   },
+   {
+    "kind": "extra",
+    "date": "2026-10-12",
+    "label": "ARR submission"
+   }
+  ]
  },
  {
   "id": "eacl-2027",
@@ -1456,11 +1613,18 @@
   "via": "page",
   "lon": 23.73,
   "lat": 37.98,
-  "deadline": "2026-08-03",
-  "deadline_label": "ARR submission (AoE)",
   "start": "2027-03-09",
   "end": "2027-03-14",
-  "country": "Greece"
+  "country": "Greece",
+  "area": "NLP",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-08-03",
+    "label": "ARR submission deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "coling-2027",
@@ -1475,11 +1639,23 @@
   "via": "page",
   "lon": 113.54,
   "lat": 22.2,
-  "deadline": "2026-12-23",
-  "deadline_label": "ARR commitment (AoE)",
   "start": "2027-05-09",
   "end": "2027-05-14",
-  "country": "Macao"
+  "country": "Macao",
+  "area": "NLP",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-12-23",
+    "label": "ARR commitment deadline",
+    "tz": "AoE"
+   },
+   {
+    "kind": "extra",
+    "date": "2026-10-12",
+    "label": "ARR submission"
+   }
+  ]
  },
  {
   "id": "interspeech-2027",
@@ -1494,11 +1670,16 @@
   "via": "page",
   "lon": -46.63,
   "lat": -23.55,
-  "deadline": "2027-02-09",
-  "deadline_label": "Paper deadline",
   "start": "2027-08-29",
   "end": "2027-09-02",
-  "country": "Brazil"
+  "country": "Brazil",
+  "area": "Speech",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-02-09"
+   }
+  ]
  },
  {
   "id": "icassp-2027",
@@ -1513,11 +1694,17 @@
   "via": "page",
   "lon": -79.38,
   "lat": 43.65,
-  "deadline": "2026-09-23",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-16",
   "end": "2027-05-21",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "Signal Processing",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-09-23",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "kdd-2027",
@@ -1532,11 +1719,23 @@
   "via": "page",
   "lon": -121.89,
   "lat": 37.34,
-  "deadline": "2027-01-18",
-  "deadline_label": "Cycle 2 abstract (AoE)",
   "start": "2027-08-01",
   "end": "2027-08-05",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Data Mining",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-01-18",
+    "label": "Cycle 2 abstract deadline",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-01-25",
+    "label": "Cycle 2 paper deadline"
+   }
+  ]
  },
  {
   "id": "wsdm-2027",
@@ -1551,11 +1750,17 @@
   "via": "page",
   "lon": 114.17,
   "lat": 22.32,
-  "deadline": "2026-08-24",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-02-15",
   "end": "2027-02-19",
-  "country": "Hong Kong"
+  "country": "Hong Kong",
+  "area": "Web Search and Data Mining",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-08-24",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "www-2027",
@@ -1570,11 +1775,18 @@
   "via": "page",
   "lon": -6.26,
   "lat": 53.35,
-  "deadline": "2026-10-25",
-  "deadline_label": "Long paper deadline (AoE)",
   "start": "2027-05-10",
   "end": "2027-05-14",
-  "country": "Ireland"
+  "country": "Ireland",
+  "area": "Web Research",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-25",
+    "label": "Long paper deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "sigir-2027",
@@ -1591,7 +1803,8 @@
   "lat": 37.34,
   "start": "2027-07-19",
   "end": "2027-07-24",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Information Retrieval"
  },
  {
   "id": "ecir-2027",
@@ -1608,7 +1821,8 @@
   "lat": 50.91,
   "start": "2027-03-21",
   "end": "2027-03-25",
-  "country": "United Kingdom"
+  "country": "United Kingdom",
+  "area": "Information Retrieval"
  },
  {
   "id": "recsys-2027",
@@ -1625,7 +1839,8 @@
   "lat": 21.28,
   "start": "2027-08-23",
   "end": "2027-08-27",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Recommender Systems"
  },
  {
   "id": "cikm-2027",
@@ -1642,7 +1857,8 @@
   "lat": -33.87,
   "start": "2027-11-01",
   "end": "2027-11-05",
-  "country": "Australia"
+  "country": "Australia",
+  "area": "Information Management"
  },
  {
   "id": "icra-2027",
@@ -1657,11 +1873,16 @@
   "via": "search excerpt",
   "lon": 127.06,
   "lat": 37.51,
-  "deadline": "2026-09-15",
-  "deadline_label": "Paper deadline",
   "start": "2027-05-24",
   "end": "2027-05-28",
-  "country": "South Korea"
+  "country": "South Korea",
+  "area": "Robotics",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-09-15"
+   }
+  ]
  },
  {
   "id": "iros-2027",
@@ -1678,7 +1899,8 @@
   "lat": 43.77,
   "start": "2027-09-27",
   "end": "2027-10-01",
-  "country": "Italy"
+  "country": "Italy",
+  "area": "Robotics"
  },
  {
   "id": "rss-robotics-2027",
@@ -1693,11 +1915,18 @@
   "via": "page",
   "lon": 23.73,
   "lat": 37.98,
-  "deadline": "2026-12-04",
-  "deadline_label": "Extended abstract (AoE)",
   "start": "2027-07-06",
   "end": "2027-07-11",
-  "country": "Greece"
+  "country": "Greece",
+  "area": "Robotics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2026-12-04",
+    "label": "Extended abstract deadline",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "recomb-2027",
@@ -1712,11 +1941,17 @@
   "via": "page",
   "lon": -79.38,
   "lat": 43.65,
-  "deadline": "2026-11-04",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-05-17",
   "end": "2027-05-20",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "Computational Biology",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-11-04",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "recomb-seq-2027",
@@ -1731,11 +1966,21 @@
   "via": "page",
   "lon": -79.38,
   "lat": 43.65,
-  "deadline": "2027-01-25",
-  "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-05-15",
   "end": "2027-05-16",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "Bioinformatics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-01-25",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-02-01"
+   }
+  ]
  },
  {
   "id": "psb-2027",
@@ -1752,7 +1997,8 @@
   "lat": 19.94,
   "start": "2027-01-03",
   "end": "2027-01-07",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Computational Biology"
  },
  {
   "id": "glbio-2027",
@@ -1767,11 +2013,21 @@
   "via": "page",
   "lon": -85.67,
   "lat": 42.96,
-  "deadline": "2027-01-07",
-  "deadline_label": "Full paper (AoE)",
   "start": "2027-05-24",
   "end": "2027-05-27",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Bioinformatics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-03-11"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-01-07",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "iscb-uk-2027",
@@ -1786,11 +2042,16 @@
   "via": "page",
   "lon": -4.25,
   "lat": 55.86,
-  "deadline": "2027-02-16",
-  "deadline_label": "Abstract deadline",
   "start": "2027-04-20",
   "end": "2027-04-22",
-  "country": "United Kingdom"
+  "country": "United Kingdom",
+  "area": "Computational Biology",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-02-16"
+   }
+  ]
  },
  {
   "id": "apbjc-2027",
@@ -1805,11 +2066,17 @@
   "via": "page",
   "lon": 103.86,
   "lat": 1.29,
-  "deadline": "2027-04-22",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-09-28",
   "end": "2027-10-01",
-  "country": "Singapore"
+  "country": "Singapore",
+  "area": "Bioinformatics",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-04-22",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "wabi-2027",
@@ -1824,7 +2091,8 @@
   "via": "page",
   "lon": 139.75,
   "lat": 35.68,
-  "country": "Japan"
+  "country": "Japan",
+  "area": "Bioinformatics"
  },
  {
   "id": "gcb-2027",
@@ -1841,7 +2109,8 @@
   "lat": 48.52,
   "start": "2027-09-20",
   "end": "2027-09-22",
-  "country": "Germany"
+  "country": "Germany",
+  "area": "Bioinformatics"
  },
  {
   "id": "cibcb-2027",
@@ -1856,11 +2125,17 @@
   "via": "search excerpt",
   "lon": 9.19,
   "lat": 45.45,
-  "deadline": "2027-04-02",
-  "deadline_label": "Paper deadline (AoE)",
   "start": "2027-09-01",
   "end": "2027-09-03",
-  "country": "Italy"
+  "country": "Italy",
+  "area": "Computational Biology",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-04-02",
+    "tz": "AoE"
+   }
+  ]
  },
  {
   "id": "cibb-2027",
@@ -1877,7 +2152,8 @@
   "lat": 45.07,
   "start": "2027-09-07",
   "end": "2027-09-09",
-  "country": "Italy"
+  "country": "Italy",
+  "area": "Bioinformatics"
  },
  {
   "id": "acm-bcb-2027",
@@ -1892,11 +2168,21 @@
   "via": "page",
   "lon": -71.06,
   "lat": 42.36,
-  "deadline": "2027-03-19",
-  "deadline_label": "Abstract registration",
   "start": "2027-08-10",
   "end": "2027-08-13",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Bioinformatics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-03-19",
+    "label": "Abstract registration deadline"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-03-26"
+   }
+  ]
  },
  {
   "id": "eurobioc-2027",
@@ -1911,11 +2197,16 @@
   "via": "page",
   "lon": 7.59,
   "lat": 47.56,
-  "deadline": "2027-04-30",
-  "deadline_label": "Abstract deadline",
   "start": "2027-09-08",
   "end": "2027-09-10",
-  "country": "Switzerland"
+  "country": "Switzerland",
+  "area": "Bioinformatics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-04-30"
+   }
+  ]
  },
  {
   "id": "cshl-genome-informatics-2027",
@@ -1930,11 +2221,16 @@
   "via": "page",
   "lon": -73.46,
   "lat": 40.87,
-  "deadline": "2027-08-13",
-  "deadline_label": "Abstract deadline",
   "start": "2027-11-03",
   "end": "2027-11-05",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Genome Informatics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-08-13"
+   }
+  ]
  },
  {
   "id": "eshg-2027",
@@ -1949,11 +2245,16 @@
   "via": "page",
   "lon": 4.48,
   "lat": 51.92,
-  "deadline": "2027-02-04",
-  "deadline_label": "Abstract deadline",
   "start": "2027-06-12",
   "end": "2027-06-15",
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "area": "Human Genetics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-02-04"
+   }
+  ]
  },
  {
   "id": "aime-2027",
@@ -1968,11 +2269,21 @@
   "via": "page",
   "lon": 4.92,
   "lat": 52.36,
-  "deadline": "2027-01-31",
-  "deadline_label": "Abstract deadline (AoE)",
   "start": "2027-07-05",
   "end": "2027-07-08",
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "area": "AI in Medicine",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-01-31",
+    "tz": "AoE"
+   },
+   {
+    "kind": "paper",
+    "date": "2027-02-07"
+   }
+  ]
  },
  {
   "id": "isbi-2027",
@@ -1987,11 +2298,22 @@
   "via": "page",
   "lon": 6.57,
   "lat": 46.52,
-  "deadline": "2027-02-01",
-  "deadline_label": "One-page abstracts",
   "start": "2027-05-25",
   "end": "2027-05-28",
-  "country": "Switzerland"
+  "country": "Switzerland",
+  "area": "Biomedical Imaging",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-02-01",
+    "label": "One-page abstract deadline"
+   },
+   {
+    "kind": "extra",
+    "date": "2026-11-02",
+    "label": "Four-page paper"
+   }
+  ]
  },
  {
   "id": "embc-2027",
@@ -2006,11 +2328,22 @@
   "via": "page",
   "lon": 103.86,
   "lat": 1.29,
-  "deadline": "2027-01-24",
-  "deadline_label": "Full paper (AoE)",
   "start": "2027-07-11",
   "end": "2027-07-15",
-  "country": "Singapore"
+  "country": "Singapore",
+  "area": "Biomedical Engineering",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2027-01-24",
+    "tz": "AoE"
+   },
+   {
+    "kind": "extra",
+    "date": "2027-04-23",
+    "label": "One-page paper"
+   }
+  ]
  },
  {
   "id": "mie-2027",
@@ -2025,11 +2358,17 @@
   "via": "search excerpt",
   "lon": 24.75,
   "lat": 59.44,
-  "deadline": "2026-10-20",
-  "deadline_label": "Submission deadline",
   "start": "2027-04-26",
   "end": "2027-04-30",
-  "country": "Estonia"
+  "country": "Estonia",
+  "area": "Medical Informatics",
+  "deadlines": [
+   {
+    "kind": "paper",
+    "date": "2026-10-20",
+    "label": "Submission deadline"
+   }
+  ]
  },
  {
   "id": "enar-2027",
@@ -2046,7 +2385,8 @@
   "lat": 42.36,
   "start": "2027-03-14",
   "end": "2027-03-17",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Biostatistics"
  },
  {
   "id": "wnar-2027",
@@ -2061,17 +2401,22 @@
   "via": "page",
   "lon": -157.83,
   "lat": 21.28,
-  "deadline": "2027-02-15",
-  "deadline_label": "Abstract deadline",
   "start": "2027-06-13",
   "end": "2027-06-16",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Biostatistics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-02-15"
+   }
+  ]
  },
  {
   "id": "iscb-clinical-2027",
   "type": "conference",
   "region": "eu",
-  "name": "ISCB 48 (Clinical Biostatistics)",
+  "name": "ISCB 48",
   "city": "Rotterdam",
   "status": "unknown",
   "note": "Clinical biostatistics, 22-26 August. Call for abstracts due to open before the end of 2026.",
@@ -2082,7 +2427,8 @@
   "lat": 51.92,
   "start": "2027-08-22",
   "end": "2027-08-26",
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "area": "Clinical Biostatistics"
  },
  {
   "id": "jsm-2027",
@@ -2097,11 +2443,17 @@
   "via": "search excerpt",
   "lon": -87.62,
   "lat": 41.88,
-  "deadline": "2027-02-01",
-  "deadline_label": "Abstract deadline (ET)",
   "start": "2027-08-08",
   "end": "2027-08-12",
-  "country": "United States of America"
+  "country": "United States of America",
+  "area": "Statistics",
+  "deadlines": [
+   {
+    "kind": "abstract",
+    "date": "2027-02-01",
+    "tz": "ET"
+   }
+  ]
  },
  {
   "id": "rss-2027",
@@ -2118,7 +2470,8 @@
   "lat": 51.59,
   "start": "2027-09-06",
   "end": "2027-09-09",
-  "country": "United Kingdom"
+  "country": "United Kingdom",
+  "area": "Statistics"
  },
  {
   "id": "isi-wsc-2027",
@@ -2135,7 +2488,8 @@
   "lat": -15.39,
   "start": "2027-07-11",
   "end": "2027-07-15",
-  "country": "Zambia"
+  "country": "Zambia",
+  "area": "Statistics"
  },
  {
   "id": "iscb-africa-2027",
@@ -2152,7 +2506,8 @@
   "lat": 36.4,
   "start": "2027-05-04",
   "end": "2027-05-07",
-  "country": "Tunisia"
+  "country": "Tunisia",
+  "area": "Bioinformatics"
  },
  {
   "id": "collas-2027",
@@ -2169,7 +2524,8 @@
   "lat": 45.5,
   "start": "2027-09-14",
   "end": "2027-09-17",
-  "country": "Canada"
+  "country": "Canada",
+  "area": "Continual Learning"
  },
  {
   "id": "dfki-agentic-ui",

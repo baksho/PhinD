@@ -15,6 +15,7 @@ const LIGHT = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, vivi
 // the bright centre of each light: the layer colour mixed toward white
 const CORE = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, `rgb(${vivid(rgbOf(l.color)).map((c) => Math.round(c + (255 - c) * .12)).join(",")})`]));
 const spot = new Map(); // entry -> its place (the middle of nearby entries) and group
+const CC = { Argentina: "AR", Australia: "AU", Austria: "AT", Bahrain: "BH", Brazil: "BR", Canada: "CA", Denmark: "DK", Estonia: "EE", Finland: "FI", France: "FR", Germany: "DE", Greece: "GR", "Hong Kong": "HK", Iceland: "IS", Ireland: "IE", Israel: "IL", Italy: "IT", Japan: "JP", Macao: "MO", Netherlands: "NL", "New Zealand": "NZ", Portugal: "PT", Qatar: "QA", "Saudi Arabia": "SA", Singapore: "SG", "South Africa": "ZA", "South Korea": "KR", Sweden: "SE", Switzerland: "CH", Tunisia: "TN", Turkey: "TR", "United Arab Emirates": "AE", "United Kingdom": "GB", "United States of America": "US", Vietnam: "VN", Zambia: "ZM" };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
 const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null };
@@ -174,6 +175,7 @@ const hit = ([x, y]) => {
 };
 
 canvas.addEventListener("pointerdown", (e) => {
+  hideCard();
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, local(e));
   travelled = 0;
@@ -187,11 +189,13 @@ canvas.addEventListener("pointermove", (e) => {
     const under = dot ? null : countryAt(now);
     if (under !== hover) { hover = under; redraw(); }
     canvas.style.cursor = dot || under ? "pointer" : "";
+    if (dot) { tip.hidden = true; return showDotCard(dot); }
+    hideCardSoon();
     if (under) {
       const n = state.items.filter((i) => LAYERS[i.type].on && inSearch(i) && i.country === under.properties.name).length;
       return showTip(`${under.properties.name}: ${n} ${n === 1 ? "entry" : "entries"}`, now);
     }
-    return showTip(dot && dot.item.name, now);
+    return showTip(null, now);
   }
   pointers.set(e.pointerId, now);
   tip.hidden = true;
@@ -215,15 +219,15 @@ function release(e) {
     const country = countryAt(local(e));
     if (country) return selectCountry(country.properties.name);
   }
-  showTip(found && found.item.name, local(e));
-  // Clicking a marker only highlights it; a country filter is applied only by clicking the country itself.
-  state.selected = found ? found.item : null;
-  if (found) { state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes"; renderFeed(); }
-  redraw();
+  if (found) showDotCard(found); else tip.hidden = true;
+  // Clicking a marker only highlights it (in the list and the calendar); a country filter is applied only by clicking the country itself.
+  if (found) state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes";
+  setSelected(found ? found.item : null, true);
+  renderFeed();
 }
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
-canvas.addEventListener("pointerleave", () => { tip.hidden = true; if (hover) { hover = null; redraw(); } });
+canvas.addEventListener("pointerleave", () => { tip.hidden = true; hideCardSoon(); if (hover) { hover = null; redraw(); } });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 canvas.addEventListener("keydown", (e) => {
   const step = 40;
@@ -260,7 +264,7 @@ function inSearch(i) {
   const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
   if (state.scope !== "all" && !SCOPES[state.scope].includes(i.type)) return false;
-  const text = [i.name, i.city, i.country, i.note].join(" ").toLowerCase();
+  const text = [i.name, i.city, i.country, i.area, i.note].join(" ").toLowerCase();
   return words.every((w) => text.includes(w));
 }
 const visible = (i) => inScope(i) && inSearch(i);
@@ -268,6 +272,10 @@ const shown = () => state.items.filter((i) => LAYERS[i.type].on && visible(i));
 
 const day = (date, monthOnly) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB",
   { day: monthOnly ? undefined : "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dmy = (date) => { const [y, m, d] = date.split("-"); return `${d} ${MON[+m - 1]}, ${y}`; };
+const tzText = (d) => (d.tz ? ` (${d.tz})` : "");
 
 function renderLayers() {
   $("layers").replaceChildren(...Object.entries(LAYERS).map(([key, layer]) => {
@@ -291,6 +299,8 @@ $("allbtn").addEventListener("click", () => {
   renderLayers(); renderFeed(); redraw();
 });
 
+const nextDate = (item) => deadlinesOf(item).filter((d) => d.kind !== "extra" && !isPast(d.date, Date.now())).map((d) => d.date).sort()[0] || "9999";
+
 function feedRows() {
   const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
   if (state.tab === "deadlines") return upcoming(items, Date.now());
@@ -298,16 +308,88 @@ function feedRows() {
   const rank = { open: 0, unknown: 1, closed: 2 };
   return items.filter((i) => types.includes(i.type))
     .sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())]
-      || (a.deadline || "9999").localeCompare(b.deadline || "9999"))
+      || (a.type === "conference" ? nextDate(a).localeCompare(nextDate(b)) || (a.start || "9999").localeCompare(b.start || "9999")
+        : (a.deadline || "9999").localeCompare(b.deadline || "9999")))
     .map((item) => ({ item }));
 }
 
 const STATUS_TEXT = { open: "open", closed: "closed", unknown: "not stated" };
 
+// ---------- selecting an entry: the globe and the calendar both show it ----------
+
+// The dates to ring in the calendar: its deadlines, or its start when it has none.
+const pickDates = (item) => { const ds = deadlinesOf(item).map((d) => d.date); return ds.length ? ds : item.start ? [item.start] : []; };
+
+function setSelected(item, jump) {
+  state.selected = item;
+  if (item && jump) {
+    const ds = pickDates(item).sort(), target = ds.find((d) => !isPast(d, Date.now())) || ds[ds.length - 1];
+    if (target) { const [y, m] = target.split("-"); cal.y = +y; cal.m = +m - 1; }
+  }
+  renderCalendar();
+  redraw();
+}
+function showOn(item) {
+  if (item.lon != null) { center = [item.lon, item.lat]; zoom = Math.max(zoom, 6); }
+  setSelected(item, true);
+  renderFeed();
+}
+
+// ---------- conference lines, shared by the list card and the hover card ----------
+
+const venueText = (item) => (item.lon != null && CC[item.country] ? `${item.city}, ${CC[item.country]}` : item.city);
+const DEFAULT_LINE = { abstract: "Abstract deadline", paper: "Full paper deadline" };
+function deadlineLine(item, kind) {
+  const d = deadlinesOf(item).find((x) => x.kind === kind);
+  return d ? `${d.label}: ${dmy(d.date)}${tzText(d)}` : `${DEFAULT_LINE[kind]}: N/A`;
+}
+function statusRow(item) {
+  const s = statusOf(item, Date.now()), row = el("div", null, { class: "srow" });
+  if (s !== "closed") row.append(el("span", null, { class: "lamp " + s }));
+  row.append(el("span", { open: "Submission open", unknown: "Submission not started", closed: "Submission closed" }[s], { class: "sbox " + s }));
+  return row;
+}
+const linkTo = (item, text, cls) => el("a", text, { href: item.source, target: "_blank", rel: "noopener noreferrer", ...(cls ? { class: cls } : {}) });
+
+function conferenceLines(item, extras) {
+  const lines = [
+    el("div", venueText(item), { class: "venue" }),
+    el("div", item.start ? `${dmy(item.start)} - ${dmy(item.end)}` : "Dates not announced"),
+    el("div", item.area, { class: "area" }),
+    el("div", deadlineLine(item, "abstract")),
+    el("div", deadlineLine(item, "paper")),
+  ];
+  if (extras) {
+    for (const d of deadlinesOf(item).filter((x) => x.kind === "extra")) {
+      lines.push(el("div", `${d.label}: ${dmy(d.date)}${isPast(d.date, Date.now()) ? " (closed)" : ""}`, { class: "extra" }));
+    }
+  }
+  lines.push(statusRow(item));
+  return lines;
+}
+
+function conferenceCard(item) {
+  const li = el("li", null, { class: "conf" });
+  li.append(linkTo(item, item.name, "confname"), ...conferenceLines(item, false));
+  const meta = el("div", null, { class: "meta" });
+  meta.append(el("span", `checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
+  const button = el("button", "Show", { "aria-label": "Show on map and calendar: " + item.name });
+  button.addEventListener("click", () => showOn(item));
+  meta.append(button);
+  li.append(meta);
+  li.addEventListener("click", (e) => { if (!e.target.closest("a, button")) showOn(item); });
+  return li;
+}
+
 function renderFeed() {
   for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === state.tab);
   let selectedNode = null;
   const nodes = feedRows().map(({ item, date, what }) => {
+    if (item.type === "conference" && !date) {
+      const card = conferenceCard(item);
+      if (item === state.selected) { card.classList.add("sel"); selectedNode = card; }
+      return card;
+    }
     const li = el("li");
     li.append(el("a", item.name, { href: item.source, target: "_blank", rel: "noopener noreferrer" }));
     if (date) li.append(el("p", `${what}: ${day(date, item.month_only)}`));
@@ -323,13 +405,7 @@ function renderFeed() {
       el("span", `checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
     if (item.lon != null) {
       const button = el("button", "Show", { "aria-label": "Show on map: " + item.name });
-      button.addEventListener("click", () => {
-        state.selected = item;
-        center = [item.lon, item.lat];
-        zoom = Math.max(zoom, 6);
-        renderFeed();
-        redraw();
-      });
+      button.addEventListener("click", () => showOn(item));
       meta.append(button);
     }
     li.append(meta);
@@ -339,6 +415,44 @@ function renderFeed() {
   if (!nodes.length) nodes.push(el("li", state.query.trim() ? `No matches for "${state.query.trim()}".` : state.country ? `Nothing in this list for ${state.country}.` : "Nothing to show for this selection."));
   $("feed").replaceChildren(...nodes);
   selectedNode?.scrollIntoView({ block: "nearest" });
+}
+
+// ---------- the card that opens when the pointer rests on a dot ----------
+
+const dotcard = el("div", null, { id: "dotcard", hidden: "" });
+$("mapwrap").append(dotcard);
+let cardTimer = 0;
+function hideCard() { clearTimeout(cardTimer); dotcard.hidden = true; dotcard.dataset.id = ""; }
+function hideCardSoon() { clearTimeout(cardTimer); cardTimer = setTimeout(hideCard, 350); }
+dotcard.addEventListener("pointerenter", () => clearTimeout(cardTimer));
+dotcard.addEventListener("pointerleave", hideCardSoon);
+
+function showDotCard(dot) {
+  clearTimeout(cardTimer);
+  const item = dot.item;
+  if (dotcard.dataset.id !== item.id) {
+    dotcard.dataset.id = item.id;
+    const nodes = [];
+    const swatch = el("span", null, { class: "dot" });
+    swatch.style.background = LAYERS[item.type].color;
+    if (item.type === "conference") {
+      nodes.push(linkTo(item, item.name, "confname"), ...conferenceLines(item, true));
+    } else {
+      nodes.push(el("div", null, { class: "ctitle" }), el("div", `${item.city}${CC[item.country] ? ", " + CC[item.country] : ""}`, { class: "venue" }));
+      nodes[0].append(swatch, el("b", item.name));
+      for (const d of deadlinesOf(item)) nodes.push(el("div", `${d.label}: ${dmy(d.date)}`));
+      const status = statusOf(item, Date.now());
+      nodes.push(el("div", item.note.length > 170 ? item.note.slice(0, 167) + "…" : item.note, { class: "note" }),
+        el("div", null, { class: "srow" }));
+      nodes[nodes.length - 1].append(el("span", STATUS_TEXT[status], { class: "badge " + status }));
+    }
+    nodes.push(linkTo(item, item.via === "page" ? "Official website ↗" : "Source page ↗", "golink"));
+    dotcard.replaceChildren(...nodes);
+  }
+  dotcard.hidden = false;
+  const w = dotcard.offsetWidth, h = dotcard.offsetHeight;
+  dotcard.style.left = Math.max(4, dot.x + 14 + w > width - 4 ? dot.x - 14 - w : dot.x + 14) + "px";
+  dotcard.style.top = Math.max(4, Math.min(dot.y - 12, height - h - 4)) + "px";
 }
 
 // ---------- start ----------
@@ -380,9 +494,10 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
 let calMap = new Map(); // date -> entries with a deadline that day, under the current filters
 
+// date -> [{ item, d }] for every dated deadline of the given entries
 function groupByDeadline(items) {
   const map = new Map();
-  for (const i of items) if (i.deadline) (map.get(i.deadline) || map.set(i.deadline, []).get(i.deadline)).push(i);
+  for (const item of items) for (const d of deadlinesOf(item)) (map.get(d.date) || map.set(d.date, []).get(d.date)).push({ item, d });
   return map;
 }
 const countText = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -443,9 +558,9 @@ function renderTimeline() {
   const room = Math.max(6, AX - 3), base = Math.max(6, room * 0.35), step = base * 0.6;
   for (const [date, list] of days) {
     const px = x((utc(date) - t0) / DAY_MS), len = Math.min(room, base + step * (list.length - 1));
-    s.append(svg("line", { x1: px, x2: px, y1: AX, y2: AX - len, stroke: LAYERS[list[0].type].color, "stroke-width": 2.5, "stroke-linecap": "round" }));
+    s.append(svg("line", { x1: px, x2: px, y1: AX, y2: AX - len, stroke: LAYERS[list[0].item.type].color, "stroke-width": 2.5, "stroke-linecap": "round" }));
     const hit = svg("rect", { x: px - 5, width: 10, y: 0, height: AX + 4, class: "hit" });
-    hit.addEventListener("pointermove", (e) => showTip(`${day(date)}\n` + list.map((i) => "• " + i.name).join("\n"), mapPoint(e)));
+    hit.addEventListener("pointermove", (e) => showTip(`${day(date)}\n` + list.map(({ item }) => "• " + item.name).join("\n"), mapPoint(e)));
     hit.addEventListener("pointerleave", () => { tip.hidden = true; });
     hit.addEventListener("click", () => {
       const d = new Date(utc(date));
@@ -526,11 +641,11 @@ function hidePop(force) { if (force || !popPinned) { pop.hidden = true; popPinne
 function showDay(btn, pin) {
   clearTimeout(popTimer);
   const date = btn.dataset.date, list = calMap.get(date) || [], over = isPast(date, Date.now());
-  const rows = list.map((i) => {
+  const rows = list.map(({ item: i, d }) => {
     const li = el("li"), dot = el("span", null, { class: "dot" });
     dot.style.background = LAYERS[i.type].color;
     li.append(dot, el("a", i.name, { href: i.source, target: "_blank", rel: "noopener noreferrer" }),
-      el("div", `${i.deadline_label || "Deadline"} · ${i.city}${over ? " · passed" : ""}`, { class: "sub" }));
+      el("div", `${d.label}${tzText(d)} · ${i.city}${over ? " · passed" : ""}`, { class: "sub" }));
     return li;
   });
   pop.replaceChildren(el("h3", `${day(date)} · ${countText(list.length, "deadline", "deadlines")}`), el("ul", null), ...[]);
@@ -549,6 +664,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePop(tr
 
 function renderCalendar() {
   const todayStr = ymd(new Date()), now = Date.now();
+  const pick = new Set(state.selected ? pickDates(state.selected) : []);
   const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, count = new Date(cal.y, cal.m + 1, 0).getDate();
   const shift = (n) => { const d = new Date(cal.y, cal.m + n, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); hidePop(true); renderCalendar(); };
   const prev = el("button", "‹", { type: "button", "aria-label": "Previous month" });
@@ -565,8 +681,8 @@ function renderCalendar() {
     const n = c - lead + 1;
     if (n < 1 || n > count) { grid.append(el("span", null, { class: "d" })); continue; }
     const date = `${cal.y}-${pad2(cal.m + 1)}-${pad2(n)}`, list = calMap.get(date);
-    const cls = "d" + (date === todayStr ? " today" : "") + (list ? (isPast(date, now) ? " dl past" : " dl up") : "");
-    if (!list) { grid.append(el("span", String(n), { class: cls })); continue; }
+    const cls = "d" + (date === todayStr ? " today" : "") + (list ? (isPast(date, now) ? " dl past" : " dl up") : "") + (pick.has(date) && list ? " pick" : "");
+    if (!list) { grid.append(el("span", String(n), { class: cls + (pick.has(date) ? " pick start" : "") })); continue; }
     const b = el("button", String(n), { type: "button", class: cls, "data-date": date,
       "aria-label": `${countText(list.length, "deadline", "deadlines")} on ${day(date)}` });
     b.addEventListener("pointerenter", () => showDay(b));
