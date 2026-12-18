@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px/1.45 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
 header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 h1 { margin: 0; font-size: 16px; letter-spacing: .04em; }
-h2 { margin: 14px 0 6px; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+h2 { margin: 14px 0 6px; font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
 h2:first-child { margin-top: 0; }
 #status { margin: 0 0 0 auto; text-align: right; color: var(--dim); }
 button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
@@ -119,13 +119,13 @@ header { position: relative; }
 .calhead button { width: 28px; height: 26px; padding: 0; line-height: 1; }
 .calhead .title { flex: 1; margin: 0 6px; padding: 3px 0; background: transparent; border: 0; font-weight: 700; }
 .calhead .title:hover { color: var(--accent); }
-.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 3px; text-align: center; }
 .calgrid .wd { font-size: 10px; color: var(--dim); padding: 2px 0; }
-.calgrid .d { aspect-ratio: 1; display: grid; place-items: center; font-size: 11px; color: var(--dim); border-radius: 50%; border: 1px solid transparent; padding: 0; background: transparent; min-width: 0; }
+.calgrid .d { width: 74%; justify-self: center; aspect-ratio: 1; display: grid; place-items: center; font-size: 11px; color: var(--dim); border-radius: 50%; border: 1px solid transparent; padding: 0; background: transparent; min-width: 0; }
 .calgrid .d.today { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .calgrid button.d { cursor: pointer; font-weight: 700; }
 .calgrid .d.past { color: #6d7d8f; background: #0d141c; border-color: #2c3a4a; }
-.calgrid .d.up { color: #bff1ff; background: #38d4ff24; border-color: #38d4ff; box-shadow: 0 0 5px #38d4ffaa, 0 0 12px #38d4ff55; text-shadow: 0 0 6px #38d4ff; }
+.calgrid .d.up { color: #bff1ff; background: #38d4ff24; border-color: #38d4ff; box-shadow: 0 0 6px #38d4ff, 0 0 16px #38d4ffbb, 0 0 28px #38d4ff66, inset 0 0 8px #38d4ff66; text-shadow: 0 0 8px #38d4ff; }
 .calgrid .d.up:hover, .calgrid .d.up:focus-visible { background: #38d4ff55; }
 .calgrid .d.past:hover { border-color: #4a5d72; }
 #daypop { position: fixed; z-index: 50; width: 290px; max-height: 60vh; overflow: auto; padding: 8px 10px; background: #0a1017; border: 1px solid #35495f; box-shadow: 0 6px 24px #000a; }
@@ -140,7 +140,7 @@ header { position: relative; }
 /* floating widgets in the corners of the map: drag by the title, resize from the corner */
 #tip { z-index: 6; white-space: pre-line; }
 .viz { position: absolute; z-index: 2; display: flex; flex-direction: column; background: #0b1017c8; border: 1px solid #223040; border-radius: 8px; padding: 6px 8px 8px; font-size: 10px; color: var(--dim); min-width: 0; }
-.viz .vt { flex: none; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; cursor: grab; touch-action: none; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viz .vt { flex: none; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; cursor: grab; touch-action: none; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .viz .vt:active { cursor: grabbing; }
 .viz .vb { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
 .viz .grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 55%, #5b7189 55% 62%, transparent 62% 72%, #5b7189 72% 79%, transparent 79%); border-bottom-right-radius: 8px; opacity: .8; }

@@ -7,6 +7,12 @@ const LAYERS = {
   conference: { label: "Conferences", color: "#ffb454", on: true },
 };
 const HOME = { europe: { center: [8, 50], zoom: 4.2 }, mena: { center: [42, 29], zoom: 3.6 }, na: { center: [-96, 44], zoom: 2.6 }, apac: { center: [120, 12], zoom: 2 }, all: { center: [0, 20], zoom: 1 } };
+const GLOW_R = 12;
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const LIGHT = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, rgbOf(l.color).join(",")]));
+// the bright centre of each light: the layer colour mixed toward white
+const CORE = Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, `rgb(${rgbOf(l.color).map((c) => Math.round(c + (255 - c) * .35)).join(",")})`]));
+const spot = new Map(); // entry -> its place (the middle of nearby entries) and group
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
 const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null };
@@ -64,19 +70,35 @@ function draw() {
   dots = [];
   const facing = (lonlat) => state.view === "2d" || d3.geoDistance(lonlat, center) < Math.PI / 2;
   const seen = new Map();
+  const lit = [];
   for (const item of shown()) {
-    if (item.lon == null || !facing([item.lon, item.lat])) continue;
-    let [x, y] = proj([item.lon, item.lat]);
-    // Entries in the same city are fanned out so each stays clickable.
-    const n = seen.get(item.city) || 0;
-    seen.set(item.city, n + 1);
-    x += n * 7;
+    const s = spot.get(item);
+    if (!s || !facing([s.lon, s.lat])) continue;
+    let [x, y] = proj([s.lon, s.lat]);
+    // Entries at one place are spread round it in a spiral, so they never form a line.
+    const n = seen.get(s.g) || 0;
+    seen.set(s.g, n + 1);
+    if (n) { const a = n * 2.39996, r = 8.5 * Math.sqrt(n); x += r * Math.cos(a); y += r * Math.sin(a); }
     if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
-    ctx.beginPath();
-    ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
-    ctx.fillStyle = LAYERS[item.type].color + "d9";
-    ctx.fill();
+    lit.push([x, y, item.type]);
     dots.push({ x, y, r: 4.5, item });
+  }
+  // Night-time city lights: a soft glow that adds up where lights overlap, with a bright core.
+  ctx.globalCompositeOperation = "lighter";
+  for (const [x, y, type] of lit) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, GLOW_R);
+    g.addColorStop(0, `rgba(${LIGHT[type]},.62)`);
+    g.addColorStop(.35, `rgba(${LIGHT[type]},.2)`);
+    g.addColorStop(1, `rgba(${LIGHT[type]},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - GLOW_R, y - GLOW_R, GLOW_R * 2, GLOW_R * 2);
+  }
+  ctx.globalCompositeOperation = "source-over";
+  for (const [x, y, type] of lit) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2.3, 0, 2 * Math.PI);
+    ctx.fillStyle = CORE[type];
+    ctx.fill();
   }
   const sel = state.selected && dots.find((d) => d.item === state.selected);
   if (sel) {
@@ -402,6 +424,7 @@ function renderTimeline() {
   for (let d = 0; d <= 90; d++) {
     const date = new Date(t0 + d * DAY_MS);
     if (date.getUTCDate() !== 1 && d !== 0) continue;
+    if (d && x(d) - x(0) < 34) continue; // would sit on top of "today"
     const label = svg("text", { x: x(d), y: H - 3, "text-anchor": d === 0 ? "start" : "middle" });
     label.textContent = d === 0 ? "today" : MONTHS[date.getUTCMonth()];
     s.append(svg("line", { x1: x(d), x2: x(d), y1: AX, y2: AX + 4, stroke: "#5b7189" }), label);
@@ -678,8 +701,24 @@ getJSON("vendor/countries-50m.json").then((topology) => {
   redraw();
 }).catch(() => { $("status").textContent = "The map outline could not be loaded."; });
 
+// Entries less than about 0.35 degrees apart share one place.
+function groupPlaces(items) {
+  const pts = items.filter((i) => i.lon != null), root = pts.map((_, i) => i);
+  const find = (i) => (root[i] === i ? i : (root[i] = find(root[i])));
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    if (Math.abs(pts[i].lon - pts[j].lon) < .35 && Math.abs(pts[i].lat - pts[j].lat) < .35) root[find(j)] = find(i);
+  }
+  const groups = new Map();
+  pts.forEach((p, i) => { const g = find(i); (groups.get(g) || groups.set(g, []).get(g)).push(p); });
+  for (const [g, list] of groups) {
+    const lon = list.reduce((s, p) => s + p.lon, 0) / list.length, lat = list.reduce((s, p) => s + p.lat, 0) / list.length;
+    for (const p of list) spot.set(p, { lon, lat, g });
+  }
+}
+
 getJSON("data/entries.json").then((items) => {
   state.items = items;
+  groupPlaces(items);
   const latest = items.map((i) => i.checked).sort().pop();
   $("status").textContent = `${items.length} entries · last checked ${day(latest)}`;
   renderLayers(); renderFeed(); redraw();
