@@ -381,7 +381,7 @@ function conferenceCard(item) {
   const li = el("li", null, { class: "conf" });
   li.append(linkTo(item, item.name, "confname"), ...conferenceLines(item, false));
   const meta = el("div", null, { class: "meta" });
-  meta.append(el("span", `checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
+  meta.append(el("span", `Checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
   const button = el("button", "Show", { "aria-label": "Show on map and calendar: " + item.name });
   button.addEventListener("click", () => showOn(item));
   meta.append(button);

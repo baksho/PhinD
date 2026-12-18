@@ -36,3 +36,7 @@ Borders are from Natural Earth via `world-atlas`. Vendored library licences are 
 ## Contributors
 
 - Suvinava ([@baksho](https://github.com/baksho))
+
+## Licence
+
+Code is released under the MIT licence (see `LICENSE`). Each entry in the data points to the official page it came from.
