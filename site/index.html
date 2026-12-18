@@ -33,14 +33,22 @@
   <aside id="left">
     <h2>Layers</h2>
     <div id="layers"></div>
-    <h2>Before you apply</h2>
-    <p>Open the source link and check the date. Calls change without notice.</p>
-    <p>For labs, only the official site was checked, not openings.</p>
-    <p>This is a partial list, not a survey of every lab.</p>
+    <div id="filters" aria-hidden="true"></div>
+    <h2>Deadline calendar</h2>
+    <div id="cal"></div>
+    <div id="before">
+      <h2>Before you apply</h2>
+      <p>Open the source link and check the date. Calls change without notice.</p>
+      <p>For labs, only the official site was checked, not openings.</p>
+      <p>This is a partial list, not a survey of every lab.</p>
+    </div>
   </aside>
   <section id="mapwrap">
     <canvas id="map" tabindex="0" aria-label="World map. Click a country to list only its entries. Drag or use arrow keys to move, plus and minus to zoom. All items are also listed in the panel."></canvas>
     <div id="tip" hidden></div>
+    <div class="viz" id="timeline"></div>
+    <div class="viz" id="bars"></div>
+    <div class="viz" id="donut"></div>
     <div class="mapctl" id="mapctl">
       <div class="seg" role="group" aria-label="Region">
         <span class="pill" aria-hidden="true"></span>

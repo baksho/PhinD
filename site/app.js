@@ -255,6 +255,7 @@ function renderLayers() {
     label.append(input, dot, el("span", layer.label), el("span", String(count), { class: "n" }));
     return label;
   }));
+  renderViz();
 }
 
 function feedRows() {
@@ -330,6 +331,175 @@ for (const [attr, key] of [["region", "region"], ["view", "view"]]) {
     });
   }
 }
+
+// ---------- charts and calendar ----------
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs = {}) => {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
+const pad2 = (n) => String(n).padStart(2, "0");
+const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const DAY_MS = 864e5, utc = (s) => Date.parse(s + "T00:00:00Z");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
+let calMap = new Map(); // date -> entries with a deadline that day, under the current filters
+
+function groupByDeadline(items) {
+  const map = new Map();
+  for (const i of items) if (i.deadline) (map.get(i.deadline) || map.set(i.deadline, []).get(i.deadline)).push(i);
+  return map;
+}
+const countText = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const mapPoint = (e) => { const b = $("mapwrap").getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+
+// Top left: the coming 90 days, one mark per day with a deadline.
+function renderTimeline() {
+  const now = Date.now(), t0 = utc(ymd(new Date())), W = 260, X0 = 4, X1 = W - 4, AX = 34;
+  const x = (off) => X0 + Math.max(0, off) / 90 * (X1 - X0);
+  const days = [...calMap].filter(([date]) => !isPast(date, now) && (utc(date) - t0) / DAY_MS <= 90);
+  const total = days.reduce((n, [, list]) => n + list.length, 0);
+  const s = svg("svg", { viewBox: `0 0 ${W} 46`, role: "img", "aria-label": `${countText(total, "deadline", "deadlines")} in the next 90 days` });
+  s.append(svg("line", { x1: X0, x2: X1, y1: AX, y2: AX, stroke: "#35495f" }));
+  for (let d = 0; d <= 90; d++) {
+    const date = new Date(t0 + d * DAY_MS);
+    if (date.getUTCDate() !== 1 && d !== 0) continue;
+    const label = svg("text", { x: x(d), y: 45, "text-anchor": d === 0 ? "start" : "middle" });
+    label.textContent = d === 0 ? "today" : MONTHS[date.getUTCMonth()];
+    s.append(svg("line", { x1: x(d), x2: x(d), y1: AX, y2: AX + 4, stroke: "#5b7189" }), label);
+  }
+  for (const [date, list] of days) {
+    const px = x((utc(date) - t0) / DAY_MS), len = Math.min(26, 9 + 6 * (list.length - 1));
+    s.append(svg("line", { x1: px, x2: px, y1: AX, y2: AX - len, stroke: LAYERS[list[0].type].color, "stroke-width": 2.5, "stroke-linecap": "round" }));
+    const hit = svg("rect", { x: px - 5, width: 10, y: 0, height: AX + 4, class: "hit" });
+    hit.addEventListener("pointermove", (e) => showTip(`${day(date)}\n` + list.map((i) => "• " + i.name).join("\n"), mapPoint(e)));
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+    hit.addEventListener("click", () => {
+      const d = new Date(utc(date));
+      cal.y = d.getUTCFullYear(); cal.m = d.getUTCMonth();
+      renderCalendar();
+      document.querySelector(`#cal [data-date="${date}"]`)?.click();
+    });
+    s.append(hit);
+  }
+  const title = el("div", `Next 90 days · ${countText(total, "deadline", "deadlines")}`, { class: "vt" });
+  $("timeline").replaceChildren(title, s);
+}
+
+// Bottom left: entries per country under the current filters; a click picks the country.
+function renderBars() {
+  const counts = new Map();
+  for (const i of state.items) {
+    if (i.country && LAYERS[i.type].on && inRegion(i, state.region) && inSearch(i)) counts.set(i.country, (counts.get(i.country) || 0) + 1);
+  }
+  let top = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+  if (state.country && counts.has(state.country) && !top.some(([c]) => c === state.country)) top[top.length - 1] = [state.country, counts.get(state.country)];
+  const max = Math.max(1, ...top.map(([, n]) => n));
+  const rows = top.map(([country, n]) => {
+    const b = el("button", null, { type: "button", "aria-pressed": country === state.country, "aria-label": `${country}: ${countText(n, "entry", "entries")}. Show only this country.`, title: country });
+    b.style.setProperty("--w", Math.round(n / max * 100) + "%");
+    b.append(el("span", country), el("span", String(n), { class: "n" }));
+    b.addEventListener("click", () => selectCountry(country === state.country ? null : country));
+    return b;
+  });
+  $("bars").replaceChildren(...(rows.length ? [el("div", "Entries by country", { class: "vt" }), ...rows] : []));
+}
+
+// Top right: how the PhD calls under the current filters stand.
+function renderDonut() {
+  const now = Date.now(), calls = shown().filter((i) => i.type === "programme" || i.type === "position");
+  const parts = [["open", "#6fdc8c", "open"], ["closed", "#5a6b7d", "closed"], ["unknown", "#ffb454", "not stated"]]
+    .map(([key, color, label]) => [color, label, calls.filter((i) => statusOf(i, now) === key).length]);
+  if (!calls.length) return $("donut").replaceChildren();
+  const R = 19, C = 2 * Math.PI * R, s = svg("svg", { viewBox: "0 0 54 54", role: "img", "aria-label": parts.map(([, l, n]) => `${n} ${l}`).join(", ") });
+  let at = 0;
+  for (const [color, , n] of parts) {
+    if (!n) continue;
+    const len = n / calls.length * C;
+    s.append(svg("circle", { cx: 27, cy: 27, r: R, fill: "none", stroke: color, "stroke-width": 8, "stroke-dasharray": `${len} ${C - len}`, "stroke-dashoffset": -at, transform: "rotate(-90 27 27)" }));
+    at += len;
+  }
+  const mid = svg("text", { x: 27, y: 31, "text-anchor": "middle", fill: "#dbe4ee", "font-size": 12, "font-weight": 700 });
+  mid.textContent = calls.length;
+  s.append(mid);
+  const legend = el("div", null, { class: "lg" });
+  for (const [color, label, n] of parts) {
+    const row = el("div", `${n} ${label}`);
+    const dot = el("i"); dot.style.background = color; row.prepend(dot);
+    legend.append(row);
+  }
+  $("donut").replaceChildren(el("div", "PhD calls", { class: "vt", style: "width:100%" }), s, legend);
+}
+
+// Left panel: a month grid; a day with a deadline is circled, lit while it is ahead and dark once over.
+const pop = el("div", null, { id: "daypop", hidden: "", role: "dialog", "aria-label": "Deadlines on this day" });
+document.body.append(pop);
+let popTimer = 0, popPinned = false;
+function hidePop(force) { if (force || !popPinned) { pop.hidden = true; popPinned = false; } }
+function showDay(btn, pin) {
+  clearTimeout(popTimer);
+  const date = btn.dataset.date, list = calMap.get(date) || [], over = isPast(date, Date.now());
+  const rows = list.map((i) => {
+    const li = el("li"), dot = el("span", null, { class: "dot" });
+    dot.style.background = LAYERS[i.type].color;
+    li.append(dot, el("a", i.name, { href: i.source, target: "_blank", rel: "noopener noreferrer" }),
+      el("div", `${i.deadline_label || "Deadline"} · ${i.city}${over ? " · passed" : ""}`, { class: "sub" }));
+    return li;
+  });
+  pop.replaceChildren(el("h3", `${day(date)} · ${countText(list.length, "deadline", "deadlines")}`), el("ul", null), ...[]);
+  pop.querySelector("ul").append(...rows);
+  pop.hidden = false;
+  if (pin) popPinned = true;
+  const r = btn.getBoundingClientRect();
+  const left = r.right + 10 + pop.offsetWidth > innerWidth ? Math.max(4, r.left - 10 - pop.offsetWidth) : r.right + 10;
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(4, Math.min(r.top - 10, innerHeight - pop.offsetHeight - 8)) + "px";
+}
+pop.addEventListener("pointerenter", () => clearTimeout(popTimer));
+pop.addEventListener("pointerleave", () => { popTimer = setTimeout(hidePop, 200); });
+document.addEventListener("click", (e) => { if (!e.target.closest("#daypop, #cal .d, #timeline .hit")) hidePop(true); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePop(true); });
+
+function renderCalendar() {
+  const todayStr = ymd(new Date()), now = Date.now();
+  const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, count = new Date(cal.y, cal.m + 1, 0).getDate();
+  const shift = (n) => { const d = new Date(cal.y, cal.m + n, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); hidePop(true); renderCalendar(); };
+  const prev = el("button", "‹", { type: "button", "aria-label": "Previous month" });
+  const next = el("button", "›", { type: "button", "aria-label": "Next month" });
+  const title = el("button", `${MONTHS[cal.m]} ${cal.y}`, { type: "button", class: "title", title: "Back to this month" });
+  prev.addEventListener("click", () => shift(-1));
+  next.addEventListener("click", () => shift(1));
+  title.addEventListener("click", () => { const d = new Date(); cal.y = d.getFullYear(); cal.m = d.getMonth(); hidePop(true); renderCalendar(); });
+  const head = el("div", null, { class: "calhead" });
+  head.append(prev, title, next);
+  const grid = el("div", null, { class: "calgrid" });
+  for (const w of ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]) grid.append(el("span", w, { class: "wd" }));
+  for (let c = 0; c < 42; c++) {
+    const n = c - lead + 1;
+    if (n < 1 || n > count) { grid.append(el("span", null, { class: "d" })); continue; }
+    const date = `${cal.y}-${pad2(cal.m + 1)}-${pad2(n)}`, list = calMap.get(date);
+    const cls = "d" + (date === todayStr ? " today" : "") + (list ? (isPast(date, now) ? " dl past" : " dl up") : "");
+    if (!list) { grid.append(el("span", String(n), { class: cls })); continue; }
+    const b = el("button", String(n), { type: "button", class: cls, "data-date": date,
+      "aria-label": `${countText(list.length, "deadline", "deadlines")} on ${day(date)}` });
+    b.addEventListener("pointerenter", () => showDay(b));
+    b.addEventListener("pointerleave", () => { popTimer = setTimeout(hidePop, 200); });
+    b.addEventListener("focus", () => showDay(b));
+    b.addEventListener("click", () => showDay(b, true));
+    grid.append(b);
+  }
+  $("cal").replaceChildren(head, grid);
+}
+
+function renderViz() {
+  calMap = groupByDeadline(shown());
+  renderTimeline(); renderBars(); renderDonut(); renderCalendar();
+}
+// A new day moves "today", the 90 days and the lit dates.
+setInterval(() => { if (ymd(new Date()) !== renderViz.day) { renderViz.day = ymd(new Date()); renderViz(); } }, 60000);
+renderViz.day = ymd(new Date());
 
 // ---------- search ----------
 
