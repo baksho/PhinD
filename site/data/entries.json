@@ -3233,5 +3233,20 @@
   "lon": 135.52,
   "lat": 34.82,
   "country": "Japan"
+ },
+ {
+  "id": "vislearn-heidelberg",
+  "type": "lab",
+  "region": "de",
+  "name": "Computer Vision and Learning Lab, Heidelberg University",
+  "city": "Heidelberg",
+  "status": "unknown",
+  "note": "Headed by Carsten Rother, with groups on 3D computer vision, explainable machine learning (Ullrich Köthe) and optimisation for machine learning (Bogdan Savchynskyy). Part of the Heidelberg Collaboratory for Image Processing. No open positions were listed on the page. The city comes from the lab's contact page; the marker is approximate.",
+  "source": "https://hci.iwr.uni-heidelberg.de/vislearn",
+  "checked": "2026-12-19",
+  "via": "search excerpt",
+  "lon": 8.69,
+  "lat": 49.41,
+  "country": "Germany"
  }
 ]
