@@ -127,15 +127,37 @@ function interact() {
 
 // ---------- interaction ----------
 
-function move(dx, dy) {
+function shift(dx, dy) {
   const k = 180 / (Math.PI * projection().scale());
   const lon = ((center[0] - dx * k + 540) % 360) - 180;
   const lat = Math.max(-85, Math.min(85, center[1] + dy * k));
   center = [lon, lat];
+}
+function move(dx, dy) { shift(dx, dy); interact(); }
+
+// Zoom about a screen point: the place under the cursor stays under it while the globe turns.
+// With no point, or a point off the globe, it zooms about the middle of the view.
+function setZoom(z, at) {
+  const next = Math.max(0.7, Math.min(30, z));
+  let anchor = null;
+  if (at && next !== zoom) {
+    const g = projection().invert(at);
+    const back = g && isFinite(g[0]) && isFinite(g[1]) ? projection()(g) : null;
+    if (back && Math.hypot(back[0] - at[0], back[1] - at[1]) < 1.5) anchor = g;
+  }
+  zoom = next;
+  if (anchor) {
+    // The drag rule is a close fit to the projection, so a few rounds settle it.
+    for (let i = 0; i < 14; i++) {
+      const p = projection()(anchor);
+      if (!p || !isFinite(p[0])) break;
+      const dx = at[0] - p[0], dy = at[1] - p[1];
+      if (Math.hypot(dx, dy) < 0.2) break;
+      shift(dx, dy);
+    }
+  }
   interact();
 }
-
-function setZoom(z) { zoom = Math.max(0.7, Math.min(30, z)); interact(); }
 
 const pointers = new Map();
 let pinch = 0, travelled = 0;
@@ -202,7 +224,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
     const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch) setZoom(zoom * d / pinch);
+    if (pinch) setZoom(zoom * d / pinch, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
     pinch = d;
     travelled += 10;
   } else {
@@ -228,7 +250,7 @@ function release(e) {
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 canvas.addEventListener("pointerleave", () => { tip.hidden = true; hideCardSoon(); if (hover) { hover = null; redraw(); } });
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015), local(e)); }, { passive: false });
 canvas.addEventListener("keydown", (e) => {
   const step = 40;
   const actions = {
