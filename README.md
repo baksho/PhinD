@@ -33,6 +33,7 @@ is open near you, and what closes next.
 - **Deadline calendar**: days with a deadline glow, passed ones go dark. Click a day to see what closes then.
 - **Conference cards** with dates, area, abstract and full paper deadlines, and a traffic-light for whether submissions are open.
 - **Hover a dot** for a card with the key facts and a link to the official site.
+- **A living globe**: it turns slowly, glows at the rim, and each light ripples. A thin schematic ISS orbit circles it (not a live track).
 - **Floating widgets**: next 90 days, entries by country, PhD calls status. Drag them, resize them.
 - **Search** across names, cities, countries and areas.
 

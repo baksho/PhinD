@@ -25,7 +25,7 @@ const tip = document.getElementById("tip");
 const $ = (id) => document.getElementById(id);
 
 let width = 0, height = 0, zoom = 1, center = [...HOME.all.center], frame = 0;
-let land = null, borders = null, coarse = null, dots = [];
+let land = null, borders = null, coarse = null, coarseBorders = null, dots = [];
 let countries = [], hover = null; // country shapes, and the one under the pointer
 let movingUntil = 0, settle = 0;
 // Motion: the globe turns slowly when left alone, and every light sends out ripples.
@@ -56,6 +56,16 @@ function drawBase(g, proj, turning) {
 
   const globe3d = state.view === "3d", R = proj.scale(), [gcx, gcy] = proj.translate();
   if (globe3d) {
+    // A few faint stars in the sky behind the globe.
+    let seed = 12345;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 170; i++) {
+      const sx = rnd() * width, sy = rnd() * height, sr = .3 + rnd() * .7, sa = .12 + rnd() * .45;
+      g.fillStyle = `rgba(200,225,255,${sa})`;
+      g.beginPath(); g.arc(sx, sy, sr, 0, 2 * Math.PI); g.fill();
+    }
+  }
+  if (globe3d) {
     // Atmosphere: a soft halo just outside the edge, drawn first so the globe sits in front of it.
     const w = Math.min(R * .12, 26), halo = g.createRadialGradient(gcx, gcy, R, gcx, gcy, R + w);
     halo.addColorStop(0, "rgba(94,200,255,.55)");
@@ -67,7 +77,7 @@ function drawBase(g, proj, turning) {
   fill({ type: "Sphere" }, "#0f1a27");
   stroke(d3.geoGraticule10(), "#1a2838", 0.5);
   const moving = (performance.now() < movingUntil || turning) && coarse;
-  if (moving) fill(coarse, "#25364a");
+  if (moving) { fill(coarse, "#25364a"); if (coarseBorders) stroke(coarseBorders, "#3b5069", 0.6); }
   else if (land) { fill(land, "#25364a"); stroke(borders, "#3b5069", 0.6); }
   if (!moving) {
     for (const c of countries) {
@@ -166,6 +176,7 @@ function draw() {
     ctx.fillStyle = CORE[type];
     ctx.fill();
   }
+  if (state.view === "3d" && motion.ripples) drawISS(proj);
   const sel = state.selected && dots.find((d) => d.item === state.selected);
   if (sel) {
     ctx.beginPath();
@@ -174,6 +185,58 @@ function draw() {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
+}
+
+// ---------- the space station ----------
+// Schematic, not a live track: the real inclination (51.6 degrees), period (about 93 minutes), height (about 420 km)
+// and westward drift of the orbit, from an arbitrary starting point. It shows what an orbit looks like, not where the station is.
+const RAD = Math.PI / 180;
+const ISS = { inc: 51.64 * RAD, period: 5574, height: .066, epoch: Date.UTC(2026, 11, 19), node0: 40 * RAD, drift: -5.0 * RAD / 86400 };
+function issState(ms) {
+  const s = (ms - ISS.epoch) / 1000;
+  const node = ISS.node0 + ISS.drift * s;
+  const gmst = (280.46061837 + 360.98564736629 * (ms / 86400000 + 2440587.5 - 2451545)) * RAD;
+  const at = (u) => {
+    const lat = Math.asin(Math.sin(ISS.inc) * Math.sin(u));
+    const lon = node + Math.atan2(Math.cos(ISS.inc) * Math.sin(u), Math.cos(u)) - gmst;
+    return [lon, lat];
+  };
+  return { at, u: 2 * Math.PI * s / ISS.period };
+}
+function drawISS(proj) {
+  const R = proj.scale(), [cx, cy] = proj.translate(), l0 = center[0] * RAD, p0 = center[1] * RAD;
+  const screen = ([lon, lat]) => {
+    const dl = lon - l0, k = 1 + ISS.height;
+    const x = Math.cos(lat) * Math.sin(dl), y = Math.cos(p0) * Math.sin(lat) - Math.sin(p0) * Math.cos(lat) * Math.cos(dl);
+    const z = Math.sin(p0) * Math.sin(lat) + Math.cos(p0) * Math.cos(lat) * Math.cos(dl);
+    // Hidden only while it is behind the globe's disc.
+    return { x: cx + R * k * x, y: cy - R * k * y, front: z > 0, seen: z > 0 || Math.hypot(x, y) * k > 1 };
+  };
+  const st = issState(Date.now());
+  ctx.save();
+  ctx.lineWidth = .9; ctx.lineCap = "round";
+  // The part of the orbit in front of the globe is brighter than the part behind it.
+  for (const front of [false, true]) {
+    ctx.strokeStyle = front ? "rgba(190,230,255,.5)" : "rgba(190,230,255,.2)";
+    ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i <= 180; i++) {
+      const s = screen(st.at(i / 180 * 2 * Math.PI));
+      if (!s.seen || s.front !== front) { pen = false; continue; }
+      if (pen) ctx.lineTo(s.x, s.y); else { ctx.moveTo(s.x, s.y); pen = true; }
+    }
+    ctx.stroke();
+  }
+  const p = screen(st.at(st.u));
+  if (p.seen) {
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11);
+    glow.addColorStop(0, "rgba(255,255,255,.9)"); glow.addColorStop(.3, "rgba(160,220,255,.35)"); glow.addColorStop(1, "rgba(160,220,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(p.x - 11, p.y - 11, 22, 22);
+    ctx.fillStyle = "#fff"; ctx.fillRect(p.x - 1.3, p.y - 1.3, 2.6, 2.6);
+    ctx.fillStyle = "rgba(220,240,255,.85)"; ctx.font = "9px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText("ISS", p.x + 8, p.y - 7);
+  }
+  ctx.restore();
 }
 
 const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -941,7 +1004,7 @@ new ResizeObserver(([entry]) => {
   redraw();
 }).observe($("mapwrap"));
 
-getJSON("vendor/countries-110m.json").then((t) => { coarse = topojson.merge(t, t.objects.countries.geometries); }).catch(() => {});
+getJSON("vendor/countries-110m.json").then((t) => { coarse = topojson.merge(t, t.objects.countries.geometries); coarseBorders = topojson.mesh(t, t.objects.countries, (x, y) => x !== y); }).catch(() => {});
 
 getJSON("vendor/countries-50m.json").then((topology) => {
   const shapes = topology.objects.countries;
