@@ -48,6 +48,28 @@ const projection = () => {
   return p.translate([width / 2, height - y]);
 };
 
+// ---------- day and night ----------
+// The point under the sun from the clock: declination from the day of the year, longitude from the UTC time and the equation of time.
+// Good to about a degree, which is plenty for shading.
+function subsolar(ms) {
+  const d = new Date(ms), start = Date.UTC(d.getUTCFullYear(), 0, 0), n = (ms - start) / 86400000;
+  const decl = -23.44 * Math.cos((360 / 365) * (n + 10) * Math.PI / 180);
+  const B = (360 / 365) * (n - 81) * Math.PI / 180;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // minutes
+  const utcH = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+  let lon = -15 * (utcH - 12 + eot / 60);
+  lon = ((lon + 540) % 360) - 180;
+  return [lon, decl];
+}
+function drawNight(g, path) {
+  const [slon, slat] = subsolar(Date.now()), anti = [slon > 0 ? slon - 180 : slon + 180, -slat];
+  // Stacked discs around the point opposite the sun: the edges overlap, so the dusk fades in rather than cutting off.
+  g.fillStyle = "rgba(3,8,18,.085)";
+  for (const r of [70, 76, 82, 88, 94, 100, 106]) {
+    g.beginPath(); path(d3.geoCircle().center(anti).radius(r).precision(2)()); g.fill();
+  }
+}
+
 let baseCv = null, baseKey = "";
 function drawBase(g, proj, turning) {
   const path = d3.geoPath(proj, g);
@@ -87,6 +109,7 @@ function drawBase(g, proj, turning) {
       stroke(c, picked ? "#5ec8ff" : "#4d6785", picked ? 1.2 : 0.8);
     }
   }
+  drawNight(g, path);
   if (globe3d) {
     // Light grazing the limb, and a bright rim with a glow.
     const rim = g.createRadialGradient(gcx, gcy, R * .78, gcx, gcy, R);
@@ -113,7 +136,7 @@ function draw() {
   ctx.clearRect(0, 0, width, height);
   // The sky, globe, land and rim change only when the view does, so they are drawn once and reused
   // while only the lights and their ripples move. While the globe turns they are redrawn each frame, from the light outline.
-  const key = [state.view, center[0], center[1], zoom, width, height, ratio, state.country, hover && hover.properties.name, !!land, turning, performance.now() < movingUntil].join("|");
+  const key = [state.view, center[0], center[1], zoom, width, height, ratio, state.country, hover && hover.properties.name, !!land, turning, performance.now() < movingUntil, Math.floor(Date.now() / 60000)].join("|");
   if (key !== baseKey || !baseCv) {
     if (!baseCv) baseCv = document.createElement("canvas");
     if (baseCv.width !== canvas.width || baseCv.height !== canvas.height) { baseCv.width = canvas.width; baseCv.height = canvas.height; }
@@ -227,14 +250,24 @@ function drawISS(proj) {
     }
     ctx.stroke();
   }
-  const p = screen(st.at(st.u));
+  const p = screen(st.at(st.u)), q = screen(st.at(st.u + .02));
   if (p.seen) {
-    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11);
-    glow.addColorStop(0, "rgba(255,255,255,.9)"); glow.addColorStop(.3, "rgba(160,220,255,.35)"); glow.addColorStop(1, "rgba(160,220,255,0)");
-    ctx.fillStyle = glow; ctx.fillRect(p.x - 11, p.y - 11, 22, 22);
-    ctx.fillStyle = "#fff"; ctx.fillRect(p.x - 1.3, p.y - 1.3, 2.6, 2.6);
+    const ang = Math.atan2(q.y - p.y, q.x - p.x), k = 1;
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16);
+    glow.addColorStop(0, "rgba(190,230,255,.35)"); glow.addColorStop(1, "rgba(160,220,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(p.x - 16, p.y - 16, 32, 32);
+    // A little station: a body along the direction of travel, a truss across it, and two pairs of solar wings.
+    ctx.translate(p.x, p.y); ctx.rotate(ang); ctx.scale(k, k);
+    ctx.fillStyle = "#e8eef5"; ctx.fillRect(-5, -1.2, 10, 2.4);              // modules
+    ctx.fillStyle = "#b8c4d2"; ctx.fillRect(-1.2, -8, 2.4, 16);              // truss
+    ctx.fillStyle = "#4a90d9"; ctx.strokeStyle = "#cfe3f7"; ctx.lineWidth = .4;
+    for (const sx of [-3.4, 2.2]) for (const sy of [-1, 1]) {                // wings
+      const y0 = sy > 0 ? 2.2 : -8, h = 5.8;
+      ctx.fillRect(sx, y0, 1.2, h); ctx.strokeRect(sx, y0, 1.2, h);
+    }
+    ctx.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
     ctx.fillStyle = "rgba(220,240,255,.85)"; ctx.font = "9px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText("ISS", p.x + 8, p.y - 7);
+    ctx.fillText("ISS", p.x + 11, p.y - 9);
   }
   ctx.restore();
 }
