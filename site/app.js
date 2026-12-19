@@ -147,13 +147,23 @@ function setZoom(z, at) {
   }
   zoom = next;
   if (anchor) {
-    // The drag rule is a close fit to the projection, so a few rounds settle it.
-    for (let i = 0; i < 14; i++) {
-      const p = projection()(anchor);
-      if (!p || !isFinite(p[0])) break;
-      const dx = at[0] - p[0], dy = at[1] - p[1];
-      if (Math.hypot(dx, dy) < 0.2) break;
-      shift(dx, dy);
+    // Solve for the view centre that puts the anchor back under the cursor (Newton, numerical Jacobian).
+    const at0 = () => { const p = projection()(anchor); return p && isFinite(p[0]) && isFinite(p[1]) ? p : null; };
+    for (let i = 0; i < 12; i++) {
+      const p = at0();
+      if (!p) break;
+      const rx = at[0] - p[0], ry = at[1] - p[1];
+      if (Math.hypot(rx, ry) < 0.05) break;
+      const keep = center, h = 0.05;
+      center = [keep[0] + h, keep[1]]; const pa = at0();
+      center = [keep[0], keep[1] + h]; const pb = at0();
+      center = keep;
+      if (!pa || !pb) break;
+      const a11 = (pa[0] - p[0]) / h, a21 = (pa[1] - p[1]) / h, a12 = (pb[0] - p[0]) / h, a22 = (pb[1] - p[1]) / h;
+      const det = a11 * a22 - a12 * a21;
+      if (Math.abs(det) < 1e-9) break;
+      const dl = (rx * a22 - ry * a12) / det, dp = (a11 * ry - a21 * rx) / det;
+      center = [((keep[0] + dl + 540) % 360) - 180, Math.max(-85, Math.min(85, keep[1] + dp))];
     }
   }
   interact();
