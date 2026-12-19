@@ -28,11 +28,16 @@ let width = 0, height = 0, zoom = 1, center = [...HOME.all.center], frame = 0;
 let land = null, borders = null, coarse = null, dots = [];
 let countries = [], hover = null; // country shapes, and the one under the pointer
 let movingUntil = 0, settle = 0;
+// Motion: the globe turns slowly when left alone, and every light sends out ripples.
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = { spin: !REDUCED, ripples: !REDUCED, t: 0, last: 0, idleAt: 0, hovering: false };
+const SPIN_DEG_PER_S = 3.2, RIPPLE_S = 3.6;
+const phaseOf = (() => { const m = new Map(); return (id) => { let v = m.get(id); if (v == null) { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973; v = (h % 997) / 997; m.set(id, v); } return v; }; })();
 
 const projection = () => {
   if (state.view === "3d") {
     const top = $("mapctl").offsetHeight + 8; // keep the globe clear of the toggles
-    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 12) * zoom)
+    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 30) * zoom)
       .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2]).clipAngle(90);
   }
   const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
@@ -43,21 +48,25 @@ const projection = () => {
   return p.translate([width / 2, height - y]);
 };
 
-function draw() {
-  frame = 0;
-  if (!width || !height) return;
-  const proj = projection();
-  const path = d3.geoPath(proj, ctx);
-  const ratio = window.devicePixelRatio || 1;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, width, height);
+let baseCv = null, baseKey = "";
+function drawBase(g, proj, turning) {
+  const path = d3.geoPath(proj, g);
+  const fill = (shape, color) => { g.beginPath(); path(shape); g.fillStyle = color; g.fill(); };
+  const stroke = (shape, color, w) => { g.beginPath(); path(shape); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
 
-  const fill = (shape, color) => { ctx.beginPath(); path(shape); ctx.fillStyle = color; ctx.fill(); };
-  const stroke = (shape, color, w) => { ctx.beginPath(); path(shape); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
-
+  const globe3d = state.view === "3d", R = proj.scale(), [gcx, gcy] = proj.translate();
+  if (globe3d) {
+    // Atmosphere: a soft halo just outside the edge, drawn first so the globe sits in front of it.
+    const w = Math.min(R * .12, 26), halo = g.createRadialGradient(gcx, gcy, R, gcx, gcy, R + w);
+    halo.addColorStop(0, "rgba(94,200,255,.55)");
+    halo.addColorStop(.3, "rgba(56,150,255,.2)");
+    halo.addColorStop(1, "rgba(56,150,255,0)");
+    g.fillStyle = halo;
+    g.beginPath(); g.arc(gcx, gcy, R + w, 0, 2 * Math.PI); g.fill();
+  }
   fill({ type: "Sphere" }, "#0f1a27");
   stroke(d3.geoGraticule10(), "#1a2838", 0.5);
-  const moving = performance.now() < movingUntil && coarse;
+  const moving = (performance.now() < movingUntil || turning) && coarse;
   if (moving) fill(coarse, "#25364a");
   else if (land) { fill(land, "#25364a"); stroke(borders, "#3b5069", 0.6); }
   if (!moving) {
@@ -68,7 +77,45 @@ function draw() {
       stroke(c, picked ? "#5ec8ff" : "#4d6785", picked ? 1.2 : 0.8);
     }
   }
-  stroke({ type: "Sphere" }, "#35495f", 1);
+  if (globe3d) {
+    // Light grazing the limb, and a bright rim with a glow.
+    const rim = g.createRadialGradient(gcx, gcy, R * .78, gcx, gcy, R);
+    rim.addColorStop(0, "rgba(94,200,255,0)");
+    rim.addColorStop(1, "rgba(94,200,255,.2)");
+    g.fillStyle = rim;
+    g.beginPath(); g.arc(gcx, gcy, R, 0, 2 * Math.PI); g.fill();
+    g.save();
+    g.shadowColor = "rgba(94,200,255,.9)"; g.shadowBlur = 14;
+    g.strokeStyle = "rgba(150,220,255,.85)"; g.lineWidth = 1.4;
+    g.beginPath(); g.arc(gcx, gcy, R, 0, 2 * Math.PI); g.stroke();
+    g.restore();
+  } else stroke({ type: "Sphere" }, "#35495f", 1);
+
+}
+
+function draw() {
+  frame = 0;
+  if (!width || !height) return;
+  const proj = projection();
+  const ratio = window.devicePixelRatio || 1;
+  const turning = spinning();
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  // The sky, globe, land and rim change only when the view does, so they are drawn once and reused
+  // while only the lights and their ripples move. While the globe turns they are redrawn each frame, from the light outline.
+  const key = [state.view, center[0], center[1], zoom, width, height, ratio, state.country, hover && hover.properties.name, !!land, turning, performance.now() < movingUntil].join("|");
+  if (key !== baseKey || !baseCv) {
+    if (!baseCv) baseCv = document.createElement("canvas");
+    if (baseCv.width !== canvas.width || baseCv.height !== canvas.height) { baseCv.width = canvas.width; baseCv.height = canvas.height; }
+    const g = baseCv.getContext("2d");
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    g.clearRect(0, 0, width, height);
+    drawBase(g, proj, turning);
+    baseKey = key;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(baseCv, 0, 0);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
   dots = [];
   const facing = (lonlat) => state.view === "2d" || d3.geoDistance(lonlat, center) < Math.PI / 2;
@@ -83,7 +130,7 @@ function draw() {
     seen.set(s.g, n + 1);
     if (n) { const a = n * 2.39996, r = 8.5 * Math.sqrt(n); x += r * Math.cos(a); y += r * Math.sin(a); }
     if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
-    lit.push([x, y, item.type]);
+    lit.push([x, y, item.type, item.id]);
     dots.push({ x, y, r: 4.5, item });
   }
   // Night-time city lights: a soft glow that adds up where lights overlap, with a bright core.
@@ -98,10 +145,24 @@ function draw() {
     ctx.fillStyle = g;
     ctx.fillRect(x - GLOW_R, y - GLOW_R, GLOW_R * 2, GLOW_R * 2);
   }
+  if (motion.ripples) {
+    // Two rings per light, each starting at its own moment, spreading and fading.
+    ctx.lineWidth = 1;
+    const reach = 11 + 12 * bloom;
+    for (const [x, y, type, id] of lit) {
+      const base = motion.t / 1000 / RIPPLE_S + phaseOf(id);
+      for (let k = 0; k < 2; k++) {
+        const ph = (base + k / 2) % 1, e = 1 - Math.pow(1 - ph, 2);
+        ctx.strokeStyle = `rgba(${LIGHT[type]},${.55 * (1 - ph) * (1 - ph) * strength})`;
+        ctx.beginPath(); ctx.arc(x, y, 2.5 + reach * e, 0, 2 * Math.PI); ctx.stroke();
+      }
+    }
+  }
   ctx.globalCompositeOperation = "source-over";
-  for (const [x, y, type] of lit) {
+  for (const [x, y, type, id] of lit) {
+    const pulse = motion.ripples ? 1 + .14 * Math.sin(motion.t / 1000 * 2 * Math.PI / RIPPLE_S * 2 + phaseOf(id) * 6.283) : 1;
     ctx.beginPath();
-    ctx.arc(x, y, 2.3, 0, 2 * Math.PI);
+    ctx.arc(x, y, 2.3 * pulse, 0, 2 * Math.PI);
     ctx.fillStyle = CORE[type];
     ctx.fill();
   }
@@ -117,8 +178,26 @@ function draw() {
 
 const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
+// One steady loop: turns the globe when it is left alone and keeps the ripples going.
+const spinning = () => motion.spin && state.view === "3d" && state.region === "all" && zoom <= 2.2 && !state.selected && !state.country
+  && !motion.hovering && performance.now() > motion.idleAt && !pointers.size;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(now - (motion.last || now), 100);
+  motion.last = now;
+  if (document.hidden || !width) return;
+  const turn = spinning();
+  if (!turn && !motion.ripples) return;
+  motion.t = now;
+  if (turn) center = [((center[0] - SPIN_DEG_PER_S * dt / 1000 / Math.max(1, zoom) + 540) % 360) - 180, center[1]];
+  // At rest only the ripples change, so 30 frames a second is plenty.
+  if (turn || now - (loop.drawn || 0) > 32) { loop.drawn = now; if (!frame) draw(); }
+}
+requestAnimationFrame(loop);
+
 // Draw a lighter outline during drag and zoom, then the detailed one once still.
 function interact() {
+  motion.idleAt = performance.now() + 2500;
   movingUntil = performance.now() + 180;
   clearTimeout(settle);
   settle = setTimeout(redraw, 220);
@@ -221,6 +300,7 @@ canvas.addEventListener("pointermove", (e) => {
     const under = dot ? null : countryAt(now);
     if (under !== hover) { hover = under; redraw(); }
     canvas.style.cursor = dot || under ? "pointer" : "";
+    motion.hovering = !!dot;
     if (dot) { tip.hidden = true; return showDotCard(dot); }
     hideCardSoon();
     if (under) {
@@ -259,7 +339,7 @@ function release(e) {
 }
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
-canvas.addEventListener("pointerleave", () => { tip.hidden = true; hideCardSoon(); if (hover) { hover = null; redraw(); } });
+canvas.addEventListener("pointerleave", () => { tip.hidden = true; hideCardSoon(); if (!dotcard.matches(":hover")) motion.hovering = false; if (hover) { hover = null; redraw(); } });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015), local(e)); }, { passive: false });
 canvas.addEventListener("keydown", (e) => {
   const step = 40;
@@ -464,13 +544,14 @@ function renderFeed() {
 const dotcard = el("div", null, { id: "dotcard", hidden: "" });
 $("mapwrap").append(dotcard);
 let cardTimer = 0;
-function hideCard() { clearTimeout(cardTimer); dotcard.hidden = true; dotcard.dataset.id = ""; }
+function hideCard() { clearTimeout(cardTimer); motion.hovering = false; dotcard.hidden = true; dotcard.dataset.id = ""; }
 function hideCardSoon() { clearTimeout(cardTimer); cardTimer = setTimeout(hideCard, 350); }
 dotcard.addEventListener("pointerenter", () => clearTimeout(cardTimer));
 dotcard.addEventListener("pointerleave", hideCardSoon);
 
 function showDotCard(dot) {
   clearTimeout(cardTimer);
+  motion.hovering = true;
   const item = dot.item;
   if (dotcard.dataset.id !== item.id) {
     dotcard.dataset.id = item.id;
@@ -902,3 +983,9 @@ $("sortdir").addEventListener("click", () => {
   b.setAttribute("aria-label", "Sort direction: " + word);
   renderFeed();
 });
+
+$("spin").addEventListener("click", () => {
+  motion.spin = !motion.spin;
+  $("spin").setAttribute("aria-pressed", String(motion.spin));
+});
+$("spin").setAttribute("aria-pressed", String(motion.spin));

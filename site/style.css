@@ -208,3 +208,4 @@ header { position: relative; }
 footer a.gh { color: var(--accent); text-decoration: none; }
 footer a.gh:hover { text-decoration: underline; }
 h1 .logo { height: 26px; width: auto; vertical-align: middle; }
+.zoom #spin[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
