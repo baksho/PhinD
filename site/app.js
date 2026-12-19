@@ -64,8 +64,8 @@ function subsolar(ms) {
 function drawNight(g, path) {
   const [slon, slat] = subsolar(Date.now()), anti = [slon > 0 ? slon - 180 : slon + 180, -slat];
   // Stacked discs around the point opposite the sun: the edges overlap, so the dusk fades in rather than cutting off.
-  g.fillStyle = "rgba(3,8,18,.085)";
-  for (const r of [70, 76, 82, 88, 94, 100, 106]) {
+  g.fillStyle = "rgba(2,5,14,.09)";
+  for (let r = 66; r <= 108; r += 3) {
     g.beginPath(); path(d3.geoCircle().center(anti).radius(r).precision(2)()); g.fill();
   }
 }
