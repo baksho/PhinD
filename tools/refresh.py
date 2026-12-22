@@ -25,7 +25,8 @@ def check(e, page, now_iso, prev):
         r["outcome"] = "blocked" if page.blocked else "unreachable"
         r["notes"].append(page.error or f"HTTP {page.status}")
         return r, None
-    if urllib.parse.urlparse(page.final_url).hostname != urllib.parse.urlparse(e["source"]).hostname:
+    bare = lambda u: (urllib.parse.urlparse(u).hostname or "").removeprefix("www.")
+    if bare(page.final_url) != bare(e["source"]):  # www.example.org and example.org are the same site
         r["notes"].append(f"moved to {page.final_url}")
         r["outcome"] = "moved"
     if len(page.text) <= 200:
@@ -40,7 +41,9 @@ def check(e, page, now_iso, prev):
             r["outcome"] = "date-missing"
         r["notes"].append("deadline not found on the page: " + ", ".join(missing))
     r["dates_confirmed"] = bool(ahead) and not missing
-    r["new_dates"] = c.new_dates(page.text, c.all_dates(e), now_iso)
+    # Only where it can matter: no upcoming deadline is stored yet (a closed or undated entry), or the stored one has gone from the page.
+    if not ahead or missing:
+        r["new_dates"] = c.new_dates(page.text, c.all_dates(e), now_iso)
     links = c.relevant_links(page.html, page.final_url)
     if prev is not None:
         r["new_links"] = [(u, t) for u, t in links.items() if u not in set(prev)][:5]

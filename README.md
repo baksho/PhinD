@@ -61,8 +61,7 @@ official page and:
 - **closes it** when a deadline has passed, the same rule the site applies.
 
 It never rewrites a deadline. Everything else goes into a weekly issue, `Weekly check <date>`, for a person to decide:
-pages that are unreachable, blocked or moved, deadlines it can no longer find, dates that sit next to words like
-*deadline* or *submission* and are not on the entry yet, and new links about positions, calls or deadlines on the pages we track.
+pages that are unreachable, blocked or moved, deadlines it can no longer find, dates written right after *deadline* or *submission* for an entry that has no upcoming deadline stored (or whose stored deadline has left the page), and new links about positions, calls or deadlines on the pages we track.
 It does not search the open web, so a lab or conference we do not track yet will not show up by itself.
 Nothing is committed unless the site's tests still pass.
 

@@ -121,24 +121,24 @@ def iter_dates(text):
                 continue
 
 
-DEADLINE_WORDS = re.compile(r"deadline|submission|submit|abstract|due|apply by|application|closing|closes|bewerbung|einreichung", re.I)
+# A date counts as a possible deadline when the words just before it say so, and do not say something else.
+DEADLINE_WORDS = re.compile(r"deadline|submission|submit|\bdue\b|apply by|(?:open|apply|applications?)\s+until|closing date|closes|bewerbungsfrist|einreichung", re.I)
+NOT_A_DEADLINE = re.compile(r"notif|camera|rebuttal|registration|decision|release|review|discussion|result|final version|opens|accept|announce|answer|workshop|tutorial|poster|award|conference dates", re.I)
 
 
 def new_dates(text, known, now_iso, horizon_days=800, limit=3):
-    """Dates in running text that sit next to a deadline-like word, are in the future and are not yet in the entry."""
+    """Future dates written right after a deadline-like label and not yet in the entry."""
     now = dt.date.fromisoformat(now_iso)
     out, seen = [], set(known)
     for iso, s, e in iter_dates(text):
         d = dt.date.fromisoformat(iso)
         if iso in seen or d < now or (d - now).days > horizon_days:
             continue
-        left = re.split(r"(?:\.\s|;\s|\|)", text[max(0, s - 90): s])[-1]
-        right = re.split(r"(?:\.\s|;\s|\|)", text[e: e + 30])[0]
-        ctx = left + text[s:e] + right
-        if not DEADLINE_WORDS.search(ctx):
+        left = re.split(r"(?:\.\s|;\s|\|)", text[max(0, s - 50): s])[-1]
+        if not DEADLINE_WORDS.search(left) or NOT_A_DEADLINE.search(left):
             continue
         seen.add(iso)
-        out.append((iso, re.sub(r"\s+", " ", ctx).strip()))
+        out.append((iso, re.sub(r"\s+", " ", text[max(0, s - 60): e + 25]).strip()))
         if len(out) >= limit:
             break
     return out

@@ -29,11 +29,25 @@ class Dates(unittest.TestCase):
         self.assertIsNone(c.date_on_page("call 114 January 20271", "2027-01-14"))
 
     def test_new_dates(self):
-        text = "Submission deadline: 3 March 2027. Notification: 1 May 2027. The old deadline was 2 May 2020. Registration 9 June 2027."
+        text = "Submission deadline: 3 March 2027. Notification: 1 May 2027. The old deadline was 2 May 2020. Registration deadline 9 June 2027."
         got = c.new_dates(text, ["2027-01-14"], "2026-12-20")
         self.assertEqual([d for d, _ in got], ["2027-03-03"])
         self.assertEqual(c.new_dates(text, ["2027-03-03"], "2026-12-20"), [])
         self.assertEqual(c.new_dates("Submission deadline: 3 March 2027", [], "2027-03-04"), [])
+
+    def test_new_dates_ignore_other_kinds_of_dates(self):
+        cases = {
+            "Abstract Deadline February 16, 2027 Abstract Notifications March 9, 2027": ["2027-02-16"],
+            "Camera-ready deadline February 12, 2027": [],
+            "All applicants will receive an answer about their application by December 31, 2026": [],
+            "Rebuttal submission deadline February 26, 2027 Reviews release April 23, 2027": [],
+            "Tutorial proposal deadline 15 February 2027": [],
+        }
+        for text, want in cases.items():
+            self.assertEqual([d for d, _ in c.new_dates(text, [], "2026-12-20")], want, text)
+        self.assertEqual([d for d, _ in c.new_dates("Applications are open until January 21, 2027", [], "2026-12-20")], ["2027-01-21"])
+        self.assertEqual([d for d, _ in c.new_dates("Abstract Notifications March 9, 2027", [], "2026-12-20")], [])
+        self.assertEqual([d for d, _ in c.new_dates("Camera-ready deadline February 12, 2027", [], "2026-12-20")], [])
 
     def test_links(self):
         h = '<a href="/phd">PhD positions</a><a href="#top">apply</a><a href="mailto:x@y.z">job</a><a href="/about">About us</a><a href="https://o.org/cfp">Call</a>'
@@ -65,7 +79,22 @@ class Check(unittest.TestCase):
         self.assertEqual(rf.check(self.entry(), c.Page("u", 403, error="HTTP 403"), "2026-12-20", None)[0]["outcome"], "blocked")
         moved = c.Page("u", 200, "https://other.org/x", page("Deadline 14 January 2099").html)
         self.assertEqual(rf.check(self.entry(), moved, "2026-12-20", None)[0]["outcome"], "moved")
+        www = c.Page("u", 200, "https://www.lab.example.org/jobs", page("Deadline 14 January 2099").html)
+        self.assertEqual(rf.check(self.entry(), www, "2026-12-20", None)[0]["outcome"], "verified")
         self.assertEqual(rf.check(self.entry(), c.Page("u", 200, "https://lab.example.org/jobs", "<html><body>hi</body></html>"), "2026-12-20", None)[0]["outcome"], "unreadable")
+
+    def test_new_dates_only_where_they_can_matter(self):
+        text = "Submission deadline: 3 March 2099"
+        r, _ = rf.check(self.entry(), page("Deadline 14 January 2099 " + text), "2026-12-20", None)
+        self.assertEqual(r["new_dates"], [])  # open entry whose deadline is confirmed
+        r, _ = rf.check(self.entry(deadline=None), page(text), "2026-12-20", None)
+        self.assertEqual(len(r["new_dates"]), 0)  # beyond the 800 day horizon, so none; below uses a nearer date
+        near = "Submission deadline: 3 March 2027"
+        r, _ = rf.check(self.entry(deadline=None), page(near), "2026-12-20", None)
+        self.assertEqual([d for d, _ in r["new_dates"]], ["2027-03-03"])
+        r, _ = rf.check(self.entry(deadline="2027-02-01"), page(near), "2026-12-20", None)
+        self.assertEqual(r["outcome"], "date-missing")
+        self.assertEqual([d for d, _ in r["new_dates"]], ["2027-03-03"])
 
     def test_new_links_need_a_baseline(self):
         body = '<a href="/phd-2">PhD position 2</a>'
