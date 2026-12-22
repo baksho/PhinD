@@ -11,6 +11,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENTRIES = json.loads((ROOT / "site/data/entries.json").read_text(encoding="utf-8"))
 # Add a host here only after confirming it belongs to the organisation itself.
 OFFICIAL = {
+    "ml.ai.rug.nl",
+    "werkenbij.rug.nl",
+    "www.uni-bamberg.de",
+    "www.kth.se",
     "hci.iwr.uni-heidelberg.de",
     "2027.aclweb.org",
     "2027.coling-iccl.org",

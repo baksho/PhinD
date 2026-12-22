@@ -484,7 +484,7 @@ function release(e) {
   }
   if (found) showDotCard(found); else tip.hidden = true;
   // Clicking a marker only highlights it (in the list and the calendar); a country filter is applied only by clicking the country itself.
-  if (found) state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : "programmes";
+  if (found) state.tab = found.item.type === "conference" ? "conferences" : found.item.type === "lab" ? "labs" : found.item.type === "position" ? "positions" : "programmes";
   setSelected(found ? found.item : null, true);
   renderFeed();
 }
@@ -521,7 +521,7 @@ function el(tag, text, attrs = {}) {
 
 // A country picked on the map takes the place of the region filter.
 const inScope = (i) => state.country ? i.country === state.country : inRegion(i, state.region);
-const SCOPES = { calls: ["programme", "position"], labs: ["lab"], conferences: ["conference"] };
+const SCOPES = { calls: ["programme"], positions: ["position"], labs: ["lab"], conferences: ["conference"] };
 // Search: every word must appear in the name, city, country or note, within the chosen kind.
 function inSearch(i) {
   const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -608,7 +608,7 @@ function confCompare(a, b) {
 function feedRows() {
   const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
   if (state.tab === "deadlines") return upcoming(items, Date.now());
-  const types = { programmes: ["programme", "position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
+  const types = { programmes: ["programme"], positions: ["position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
   const rank = { open: 0, unknown: 1, closed: 2 };
   return items.filter((i) => types.includes(i.type))
     .sort((a, b) => state.tab === "conferences" && state.sortKey !== "default" ? confCompare(a, b)
@@ -1012,7 +1012,7 @@ renderViz.day = ymd(new Date());
 // ---------- search ----------
 
 const searchBox = $("search"), qInput = $("q"), qScope = $("qscope");
-const TAB_OF = { calls: "programmes", labs: "labs", conferences: "conferences" };
+const TAB_OF = { calls: "programmes", positions: "positions", labs: "labs", conferences: "conferences" };
 
 // After a change, show the list the matches are in.
 function applySearch() {
