@@ -38,8 +38,8 @@ const projection = () => {
   if (state.view === "3d") {
     const top = $("mapctl").offsetHeight + 8; // keep the globe clear of the toggles
     // The globe leaves room all round for the satellite orbits that float above it.
-    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 8) / (1 + (state.sats ? ORBIT_ROOM : 0)) * zoom)
-      .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2]).clipAngle(90);
+    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 26) / (1 + (state.sats ? ORBIT_ROOM : 0)) * zoom)
+      .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2 - 10]).clipAngle(90);
   }
   const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
   const scale = base.scale() * zoom;
@@ -568,18 +568,25 @@ function syncFilters() {
   const on = Object.entries(LAYERS).filter(([, l]) => l.on).map(([k]) => k);
   $("f-type").value = on.length === Object.keys(LAYERS).length ? "all" : on.length === 1 ? on[0] : "mixed";
   $("f-status").value = state.status; $("f-source").value = state.source;
+  $("f-apply").classList.remove("dirty");
   for (const [id, off] of [["f-region", $("f-region").value === "all"], ["f-country", !state.country], ["f-type", $("f-type").value === "all"], ["f-status", state.status === "all"], ["f-source", state.source === "all"]]) $(id).classList.toggle("on", !off);
 }
-$("f-region").addEventListener("change", (e) => document.querySelector(`[data-region="${e.target.value}"]`).click());
-$("f-country").addEventListener("change", (e) => { selectCountry(e.target.value || null); if (!e.target.value) goHome(); });
-$("f-type").addEventListener("change", (e) => {
-  for (const [k, l] of Object.entries(LAYERS)) l.on = e.target.value === "all" || e.target.value === k;
-  renderLayers(); renderFeed(); redraw();
-});
-for (const [id, key] of [["f-status", "status"], ["f-source", "source"]]) $(id).addEventListener("change", (e) => {
-  state[key] = e.target.value;
+// The dropdowns only take effect when Apply is pressed; Reset clears every filter at once.
+for (const id of ["f-region", "f-country", "f-type", "f-status", "f-source"]) $(id).addEventListener("change", () => $("f-apply").classList.add("dirty"));
+function applyFilters() {
+  const type = $("f-type").value, country = $("f-country").value, region = $("f-region").value;
+  if (type !== "mixed") for (const [k, l] of Object.entries(LAYERS)) l.on = type === "all" || type === k;
+  state.status = $("f-status").value; state.source = $("f-source").value;
+  if (country) { if (country !== state.country) selectCountry(country); }
+  else if (state.country || region !== state.region) document.querySelector(`[data-region="${region}"]`).click();
   state.selected = state.selected && visible(state.selected) ? state.selected : null;
+  $("f-apply").classList.remove("dirty");
   renderLayers(); renderFeed(); redraw();
+}
+$("f-apply").addEventListener("click", applyFilters);
+$("f-reset").addEventListener("click", () => {
+  $("f-region").value = "all"; $("f-country").value = ""; $("f-type").value = "all"; $("f-status").value = "all"; $("f-source").value = "all";
+  applyFilters();
 });
 $("f-sats").addEventListener("change", (e) => { state.sats = e.target.checked; redraw(); });
 $("allbtn").addEventListener("click", () => {
