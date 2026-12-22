@@ -68,13 +68,18 @@ h1 span { margin-left: 8px; font-size: 12px; font-weight: 400; opacity: .65; }
 
 /* toggles on the map: a rounded track with a pill that glides to the tapped option */
 #mapwrap { container-type: inline-size; }
-.mapctl { position: absolute; top: 10px; right: 10px; left: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-.mapctl .seg { position: relative; flex-wrap: nowrap; padding: 3px; background: #1a2533; border-radius: 999px; pointer-events: auto; }
+.mapctl { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.mapctl h2 { margin: 6px 0 0; }
+.mapctl .seg { position: relative; flex-wrap: nowrap; padding: 3px; background: #1a2533; border-radius: 999px; }
+.mapctl .seg.vert { flex-direction: column; border-radius: 18px; }
+.mapctl .seg.vert button { justify-content: flex-start; text-align: left; width: 100%; }
+.viewrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .mapctl button { position: relative; z-index: 1; background: transparent; border: 0; border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 400; color: var(--dim); white-space: nowrap; }
 .mapctl button[aria-pressed="true"] { background: transparent; color: var(--accent); font-weight: 700; }
 /* Reserve the bold width, so the buttons do not shift when the selection changes. */
 .mapctl button::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .mapctl .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: #34495f; box-shadow: 0 1px 2px #0008, 0 2px 8px #0006; }
+.mapctl .seg.vert .pill { top: 3px; bottom: auto; left: 3px; right: 3px; width: auto; height: 0; }
 
 /* the country picked on the map; click to clear */
 #picked { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 60px); border-radius: 999px; padding: 5px 13px; color: var(--accent); font-weight: 700; border-color: var(--accent); }
@@ -82,7 +87,7 @@ h1 span { margin-left: 8px; font-size: 12px; font-weight: 400; opacity: .65; }
 
 /* search: a round button above the region buttons, level with the first label; it grows to the right */
 .mapctl { --bpad: 13px; }
-.mapctl .seg { height: 34px; }
+.mapctl .seg:not(.vert) { height: 34px; }
 .mapctl .seg button { height: 28px; padding-top: 0; padding-bottom: 0; padding-left: var(--bpad); padding-right: var(--bpad); }
 header { position: relative; }
 .search { position: absolute; z-index: 5; left: var(--cl, 0); top: var(--top, 3px); width: 34px; height: 34px; border-radius: 999px; background: #1a2533; overflow: hidden; visibility: hidden;
@@ -104,13 +109,11 @@ header { position: relative; }
 .sfield select { flex: none; font: inherit; color: var(--accent); font-weight: 700; background: #1a2533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235ec8ff'/%3E%3C/svg%3E") no-repeat right 7px center; appearance: none; border: 1px solid #35495f; border-radius: 999px; padding: 2px 22px 2px 9px; cursor: pointer; }
 .sfield select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .search, .sfield { transition: none; } }
-@container (max-width: 540px) { .mapctl { --bpad: 7px; } .mapctl button { font-size: 11px; } }
-@container (max-width: 440px) { .mapctl { --bpad: 4px; } .mapctl button { font-size: 10px; } }
 
 /* left panel: layers, room for filters, the calendar, and the notes at the bottom */
 [hidden] { display: none !important; }
 #left { display: flex; flex-direction: column; }
-#filters { flex: 1 1 auto; min-height: 110px; }
+#filters { flex: 1 1 auto; min-height: 110px; padding: 4px 0 16px; }
 #before { margin-top: 4px; }
 @media (max-width: 900px) { #filters { min-height: 0; } }
 

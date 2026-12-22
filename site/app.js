@@ -36,9 +36,9 @@ const phaseOf = (() => { const m = new Map(); return (id) => { let v = m.get(id)
 
 const projection = () => {
   if (state.view === "3d") {
-    const top = $("mapctl").offsetHeight + 8; // keep the globe clear of the toggles
-    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 30) * zoom)
-      .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2]).clipAngle(90);
+    // The globe leaves room all round for the satellite orbits that float above it.
+    return d3.geoOrthographic().scale((Math.min(width, height) / 2 - 8) / (1 + ORBIT_ROOM) * zoom)
+      .rotate([-center[0], -center[1]]).translate([width / 2, height / 2]).clipAngle(90);
   }
   const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
   const scale = base.scale() * zoom;
@@ -195,7 +195,7 @@ function draw() {
     ctx.fillStyle = CORE[type];
     ctx.fill();
   }
-  if (state.view === "3d" && motion.ripples) drawISS(proj);
+  if (state.view === "3d" && motion.ripples) drawSatellites(proj);
   const sel = state.selected && dots.find((d) => d.item === state.selected);
   if (sel) {
     ctx.beginPath();
@@ -206,64 +206,121 @@ function draw() {
   }
 }
 
-// ---------- the space station ----------
-// Schematic, not a live track: the real inclination (51.6 degrees), period (about 93 minutes), height (about 420 km)
-// and westward drift of the orbit, from an arbitrary starting point. It shows what an orbit looks like, not where the station is.
-const RAD = Math.PI / 180;
-const ISS = { inc: 51.64 * RAD, period: 5574, height: .066, epoch: Date.UTC(2026, 11, 19), node0: 40 * RAD, drift: -5.0 * RAD / 86400 };
-function issState(ms) {
-  const s = (ms - ISS.epoch) / 1000;
-  const node = ISS.node0 + ISS.drift * s;
-  const gmst = (280.46061837 + 360.98564736629 * (ms / 86400000 + 2440587.5 - 2451545)) * RAD;
-  const at = (u) => {
-    const lat = Math.asin(Math.sin(ISS.inc) * Math.sin(u));
-    const lon = node + Math.atan2(Math.cos(ISS.inc) * Math.sin(u), Math.cos(u)) - gmst;
-    return [lon, lat];
-  };
-  return { at, u: 2 * Math.PI * s / ISS.period };
+// ---------- satellites ----------
+// Schematic, not a live track. Each orbit has the real inclination and a period worked out from a real height
+// (Kepler's third law), and the node turns the way the real ones do, but every start position is arbitrary, and
+// the heights drawn are exaggerated so that every orbit floats clear of the globe. It shows what these orbits
+// look like, not where any satellite is.
+const RAD = Math.PI / 180, MU = 398600.4418, RE_KM = 6371;
+const ORBIT_ROOM = .18; // the globe is drawn smaller by this much, so the low orbits fit in the view
+const ring = (nodes, per, shift = 0) => nodes.map((n, i) => ({ node: n * RAD, u0: (i * shift) * RAD, n: per }));
+const SATS = [
+  { label: "ISS", kind: "iss", alt: 420, inc: 51.64, h: .14, rgb: "190,230,255", planes: [{ node: 40 * RAD, u0: 0, n: 1 }] },
+  { label: "Tiangong", kind: "tiangong", alt: 390, inc: 41.5, h: .10, rgb: "255,214,150", planes: [{ node: 200 * RAD, u0: 1.1, n: 1 }] },
+  { label: "Hubble", kind: "hubble", alt: 535, inc: 28.47, h: .16, rgb: "190,255,210", planes: [{ node: 290 * RAD, u0: 3, n: 1 }] },
+  { label: "Sun-synchronous", kind: "sat", alt: 700, inc: "sso", h: .18, rgb: "255,190,205", planes: [{ node: 120 * RAD, u0: 2.2, n: 1 }] },
+  { label: "Starlink-type", kind: "dot", alt: 550, inc: 53, h: .12, rgb: "205,215,255", planes: ring([20, 110, 200, 290], 6, 40), faint: true, line: .2 },
+  { label: "GPS-type", kind: "sat", alt: 20200, inc: 55, h: .3, rgb: "255,235,160", planes: ring([0, 60, 120, 180, 240, 300], 4, 25), faint: true, line: .13 },
+  { label: "Geostationary belt", kind: "dot", alt: 35786, inc: 0, h: .4, rgb: "230,190,255", planes: [{ node: 0, u0: .4, n: 14 }], faint: true, line: .3 },
+];
+for (const sat of SATS) {
+  const a = RE_KM + sat.alt;
+  sat.period = 2 * Math.PI * Math.sqrt(a ** 3 / MU); // seconds
+  // A sun-synchronous orbit leans just far enough past the poles that its node follows the sun.
+  if (sat.inc === "sso") { sat.incRad = Math.acos(-((a / 12352) ** 3.5)); sat.drift = .9856 * RAD / 86400; }
+  else { sat.incRad = sat.inc * RAD; sat.drift = -9.964 * RAD / 86400 * (6378 / a) ** 3.5 * Math.cos(sat.incRad); }
 }
-function drawISS(proj) {
+const SAT_EPOCH = Date.UTC(2026, 11, 19);
+function orbitFn(sat, plane, ms) {
+  const s = (ms - SAT_EPOCH) / 1000;
+  const node = plane.node + sat.drift * s;
+  const gmst = (280.46061837 + 360.98564736629 * (ms / 86400000 + 2440587.5 - 2451545)) * RAD;
+  const inc = sat.incRad, ci = Math.cos(inc), si = Math.sin(inc);
+  const at = (u) => [node + Math.atan2(ci * Math.sin(u), Math.cos(u)) - gmst, Math.asin(si * Math.sin(u))];
+  return { at, u: plane.u0 + 2 * Math.PI * s / sat.period };
+}
+function drawSprite(kind, ang, rgb) {
+  ctx.rotate(ang);
+  if (kind === "iss") {            // a body along the direction of travel, a truss across it, two pairs of solar wings
+    ctx.fillStyle = "#e8eef5"; ctx.fillRect(-5, -1.2, 10, 2.4);
+    ctx.fillStyle = "#b8c4d2"; ctx.fillRect(-1.2, -8, 2.4, 16);
+    ctx.fillStyle = "#4a90d9"; ctx.strokeStyle = "#cfe3f7"; ctx.lineWidth = .4;
+    for (const sx of [-3.4, 2.2]) for (const sy of [-1, 1]) {
+      const y0 = sy > 0 ? 2.2 : -8;
+      ctx.fillRect(sx, y0, 1.2, 5.8); ctx.strokeRect(sx, y0, 1.2, 5.8);
+    }
+  } else if (kind === "tiangong") { // a T of modules with large gold wings
+    ctx.fillStyle = "#f2e6d0"; ctx.fillRect(-5, -1.1, 10, 2.2); ctx.fillRect(-1, -3, 2, 6);
+    ctx.fillStyle = "#d9a441"; ctx.strokeStyle = "#ffe2a8"; ctx.lineWidth = .4;
+    for (const sx of [-4.6, 3.2]) for (const sy of [-1, 1]) {
+      const y0 = sy > 0 ? 1.4 : -7.4;
+      ctx.fillRect(sx, y0, 1.4, 6); ctx.strokeRect(sx, y0, 1.4, 6);
+    }
+  } else if (kind === "hubble") {  // a tube with two wings
+    ctx.fillStyle = "#cfd8e2"; ctx.fillRect(-4.5, -1.8, 9, 3.6);
+    ctx.fillStyle = "#58606a"; ctx.fillRect(3.4, -1.8, 1.1, 3.6);
+    ctx.fillStyle = "#4a90d9"; ctx.strokeStyle = "#cfe3f7"; ctx.lineWidth = .4;
+    for (const sy of [-1, 1]) { const y0 = sy > 0 ? 1.8 : -6.4; ctx.fillRect(-2, y0, 1.8, 4.6); ctx.strokeRect(-2, y0, 1.8, 4.6); }
+  } else if (kind === "sat") {     // a box with two panels
+    ctx.fillStyle = "#d5dbe3"; ctx.fillRect(-1.6, -1.6, 3.2, 3.2);
+    ctx.fillStyle = "#4a90d9";
+    ctx.fillRect(-1, -6, 2, 4); ctx.fillRect(-1, 2, 2, 4);
+  } else {                          // a speck with a panel
+    ctx.fillStyle = `rgb(${rgb})`; ctx.fillRect(-1.1, -.7, 2.2, 1.4);
+    ctx.fillStyle = "rgba(120,170,255,.9)"; ctx.fillRect(-.4, -2.6, .8, 5.2);
+  }
+}
+const SAT_SPRITE_SCALE = { iss: 1, tiangong: .95, hubble: .95, sat: .8, dot: 1 };
+function drawSatellites(proj) {
   const R = proj.scale(), [cx, cy] = proj.translate(), l0 = center[0] * RAD, p0 = center[1] * RAD;
-  const screen = ([lon, lat]) => {
-    const dl = lon - l0, k = 1 + ISS.height;
-    const x = Math.cos(lat) * Math.sin(dl), y = Math.cos(p0) * Math.sin(lat) - Math.sin(p0) * Math.cos(lat) * Math.cos(dl);
-    const z = Math.sin(p0) * Math.sin(lat) + Math.cos(p0) * Math.cos(lat) * Math.cos(dl);
+  const sp0 = Math.sin(p0), cp0 = Math.cos(p0), ms = Date.now();
+  const screen = (lon, lat, k) => {
+    const dl = lon - l0, cl = Math.cos(lat), sl = Math.sin(lat);
+    const x = cl * Math.sin(dl), y = cp0 * sl - sp0 * cl * Math.cos(dl), z = sp0 * sl + cp0 * cl * Math.cos(dl);
     // Hidden only while it is behind the globe's disc.
     return { x: cx + R * k * x, y: cy - R * k * y, front: z > 0, seen: z > 0 || Math.hypot(x, y) * k > 1 };
   };
-  const st = issState(Date.now());
   ctx.save();
-  ctx.lineWidth = .9; ctx.lineCap = "round";
-  // The part of the orbit in front of the globe is brighter than the part behind it.
-  for (const front of [false, true]) {
-    ctx.strokeStyle = front ? "rgba(190,230,255,.5)" : "rgba(190,230,255,.2)";
-    ctx.beginPath();
-    let pen = false;
-    for (let i = 0; i <= 180; i++) {
-      const s = screen(st.at(i / 180 * 2 * Math.PI));
-      if (!s.seen || s.front !== front) { pen = false; continue; }
-      if (pen) ctx.lineTo(s.x, s.y); else { ctx.moveTo(s.x, s.y); pen = true; }
-    }
-    ctx.stroke();
+  ctx.lineWidth = .8; ctx.lineCap = "round";
+  const sprites = [];
+  for (const sat of SATS) {
+    const k = 1 + sat.h, a = sat.line ?? (sat.faint ? .22 : .5);
+    sat.planes.forEach((plane, pi) => {
+      const o = orbitFn(sat, plane, ms);
+      const pts = [];
+      for (let i = 0; i <= 160; i++) pts.push(screen(...o.at(i / 160 * 2 * Math.PI), k));
+      // The part of an orbit in front of the globe is brighter than the part behind it.
+      for (const front of [false, true]) {
+        ctx.strokeStyle = `rgba(${sat.rgb},${front ? a : a * .4})`;
+        ctx.beginPath();
+        let pen = false;
+        for (const s of pts) {
+          if (!s.seen || s.front !== front) { pen = false; continue; }
+          if (pen) ctx.lineTo(s.x, s.y); else { ctx.moveTo(s.x, s.y); pen = true; }
+        }
+        ctx.stroke();
+      }
+      for (let j = 0; j < plane.n; j++) {
+        const u = o.u + j * 2 * Math.PI / plane.n;
+        const p = screen(...o.at(u), k), q = screen(...o.at(u + .02), k);
+        if (p.seen) sprites.push({ sat, p, ang: Math.atan2(q.y - p.y, q.x - p.x), name: pi === 0 && j === 0 });
+      }
+    });
   }
-  const p = screen(st.at(st.u)), q = screen(st.at(st.u + .02));
-  if (p.seen) {
-    const ang = Math.atan2(q.y - p.y, q.x - p.x), k = 1;
-    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16);
-    glow.addColorStop(0, "rgba(190,230,255,.35)"); glow.addColorStop(1, "rgba(160,220,255,0)");
-    ctx.fillStyle = glow; ctx.fillRect(p.x - 16, p.y - 16, 32, 32);
-    // A little station: a body along the direction of travel, a truss across it, and two pairs of solar wings.
-    ctx.translate(p.x, p.y); ctx.rotate(ang); ctx.scale(k, k);
-    ctx.fillStyle = "#e8eef5"; ctx.fillRect(-5, -1.2, 10, 2.4);              // modules
-    ctx.fillStyle = "#b8c4d2"; ctx.fillRect(-1.2, -8, 2.4, 16);              // truss
-    ctx.fillStyle = "#4a90d9"; ctx.strokeStyle = "#cfe3f7"; ctx.lineWidth = .4;
-    for (const sx of [-3.4, 2.2]) for (const sy of [-1, 1]) {                // wings
-      const y0 = sy > 0 ? 2.2 : -8, h = 5.8;
-      ctx.fillRect(sx, y0, 1.2, h); ctx.strokeRect(sx, y0, 1.2, h);
+  ctx.font = "9px ui-monospace, Menlo, Consolas, monospace";
+  for (const { sat, p, ang, name } of sprites) {
+    const named = !sat.faint, r = named ? 16 : 8;
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    glow.addColorStop(0, `rgba(${sat.rgb},${named ? .35 : .3})`); glow.addColorStop(1, `rgba(${sat.rgb},0)`);
+    ctx.fillStyle = glow; ctx.fillRect(p.x - r, p.y - r, 2 * r, 2 * r);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(SAT_SPRITE_SCALE[sat.kind], SAT_SPRITE_SCALE[sat.kind]);
+    drawSprite(sat.kind, ang, sat.rgb);
+    ctx.restore();
+    if (name) {
+      // The label flips to the other side of the sprite near the right edge.
+      const w = ctx.measureText(sat.label).width, flip = p.x + 11 + w > width - 6;
+      ctx.fillStyle = `rgba(${sat.rgb},${named ? .85 : .6})`; ctx.fillText(sat.label, Math.max(6, flip ? p.x - 11 - w : p.x + 11), p.y - 9);
     }
-    ctx.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
-    ctx.fillStyle = "rgba(220,240,255,.85)"; ctx.font = "9px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText("ISS", p.x + 11, p.y - 9);
   }
   ctx.restore();
 }
@@ -937,19 +994,18 @@ function applySearch() {
   renderLayers(); renderFeed(); redraw();
 }
 
-// The round button sits in the header, over the "All" button; opened, the bar spans the region buttons and grows to the left.
 function placeSearch() {
   const hr = searchBox.parentElement.getBoundingClientRect();
-  const seg = document.querySelector("[data-region]").parentElement.getBoundingClientRect();
-  const all = document.querySelector('[data-region="all"]').getBoundingClientRect();
+  const map = $("mapwrap").getBoundingClientRect();
   const title = document.querySelector("h1").getBoundingClientRect();
   const set = (k, v) => searchBox.style.setProperty(k, v + "px");
-  set("--cl", all.left + all.width / 2 - hr.left - 17);
+  // The round button sits at the map's top right; opened, the bar grows to the left.
+  set("--cl", map.right - 10 - 34 - hr.left);
   // Never cover the PhinD name when the bar opens on a narrow screen.
   const name = document.createRange(); name.selectNodeContents(document.querySelector("h1").firstChild);
-  const left = Math.max(seg.left, name.getBoundingClientRect().right + 10);
+  const left = Math.max(map.left + 10, name.getBoundingClientRect().right + 10, map.right - 10 - 520);
   set("--ol", left - hr.left);
-  set("--ow", seg.right - left);
+  set("--ow", map.right - 10 - left);
   set("--top", title.top - hr.top + 11.5 - 17);
   searchBox.classList.add("placed");
 }
@@ -993,19 +1049,22 @@ function glide(seg, animate) {
   const hidden = pill.style.opacity === "0";
   pill.style.opacity = on ? "1" : "0";
   if (!on) return pill.getAnimations().forEach((a) => a.cancel());
+  // A vertical list slides the pill up and down; a row slides it sideways.
+  const v = seg.dataset.axis === "y", pos = v ? "top" : "left", size = v ? "height" : "width";
+  const at = (el) => v ? el.offsetTop : el.offsetLeft, len = (el) => v ? el.offsetHeight : el.offsetWidth;
   // Read the position before cancelling, so a tap during a glide continues from there.
-  const from = { l: pill.offsetLeft, r: pill.offsetLeft + pill.offsetWidth };
-  const to = { l: on.offsetLeft, r: on.offsetLeft + on.offsetWidth };
+  const from = { l: at(pill), r: at(pill) + len(pill) };
+  const to = { l: at(on), r: at(on) + len(on) };
   pill.getAnimations().forEach((a) => a.cancel());
-  pill.style.left = to.l + "px";
-  pill.style.width = on.offsetWidth + "px";
+  pill.style[pos] = to.l + "px";
+  pill.style[size] = len(on) + "px";
   if (!animate || hidden || calm.matches) return;
-  const right = to.l + to.r > from.l + from.r;
+  const forward = to.l + to.r > from.l + from.r;
   const edge = (a, b, p) => p <= 1 ? a + (b - a) * p : b + Math.sign(b - a) * Math.min(Math.abs(b - a) * (p - 1), MAX_OVERSHOOT);
   const frames = LEAD.map((lead, i) => {
-    const l = edge(from.l, to.l, right ? TRAIL[i] : lead);
-    const r = edge(from.r, to.r, right ? lead : TRAIL[i]);
-    return { left: l + "px", width: r - l + "px" };
+    const l = edge(from.l, to.l, forward ? TRAIL[i] : lead);
+    const r = edge(from.r, to.r, forward ? lead : TRAIL[i]);
+    return { [pos]: l + "px", [size]: r - l + "px" };
   });
   pill.animate(frames, { duration: (LEAD.length - 1) * 1000 / 30, easing: "linear" });
 }

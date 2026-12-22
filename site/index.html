@@ -33,7 +33,27 @@
   <aside id="left">
     <div class="lh"><h2>Layers</h2><button id="allbtn" type="button"></button></div>
     <div id="layers"></div>
-    <div id="filters" aria-hidden="true"></div>
+    <div id="filters">
+      <div class="mapctl" id="mapctl">
+        <h2>Region</h2>
+        <div class="seg vert" data-axis="y" role="group" aria-label="Region">
+          <span class="pill" aria-hidden="true"></span>
+          <button data-region="europe" aria-pressed="false" data-label="Europe">Europe</button>
+          <button data-region="mena" aria-pressed="false" data-label="Middle East">Middle East</button>
+          <button data-region="na" aria-pressed="false" data-label="North America">North America</button>
+          <button data-region="apac" aria-pressed="false" data-label="Asia Pacific">Asia Pacific</button>
+          <button data-region="all" aria-pressed="true" data-label="All">All</button>
+        </div>
+        <div class="viewrow">
+          <h2>View</h2>
+          <div class="seg" role="group" aria-label="Projection">
+            <span class="pill" aria-hidden="true"></span>
+            <button data-view="2d" aria-pressed="false" data-label="2D">2D</button>
+            <button data-view="3d" aria-pressed="true" data-label="3D">3D</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <h2>Deadline calendar</h2>
     <div id="cal"></div>
     <div id="before">
@@ -49,21 +69,6 @@
     <div class="viz" id="timeline"></div>
     <div class="viz" id="bars"></div>
     <div class="viz" id="donut"></div>
-    <div class="mapctl" id="mapctl">
-      <div class="seg" role="group" aria-label="Region">
-        <span class="pill" aria-hidden="true"></span>
-        <button data-region="europe" aria-pressed="false" data-label="Europe">Europe</button>
-        <button data-region="mena" aria-pressed="false" data-label="Middle East">Middle East</button>
-        <button data-region="na" aria-pressed="false" data-label="North America">North America</button>
-        <button data-region="apac" aria-pressed="false" data-label="Asia Pacific">Asia Pacific</button>
-        <button data-region="all" aria-pressed="true" data-label="All">All</button>
-      </div>
-      <div class="seg" role="group" aria-label="Projection">
-        <span class="pill" aria-hidden="true"></span>
-        <button data-view="2d" aria-pressed="false" data-label="2D">2D</button>
-        <button data-view="3d" aria-pressed="true" data-label="3D">3D</button>
-      </div>
-    </div>
     <button id="picked" hidden></button>
     <div class="zoom">
       <button id="spin" aria-label="Turn the globe slowly" title="Slow spin" aria-pressed="true">&#8635;</button>
@@ -87,7 +92,7 @@
     <ol id="feed"></ol>
   </aside>
 </main>
-<footer><span>Each entry links to its source and shows when it was checked. Markers are city-level. Borders: Natural Earth.</span><span class="copy">&copy; 2026 Suvinava and contributors &middot; MIT licence &middot; <a class="gh" href="https://github.com/baksho/PhinD" target="_blank" rel="noopener noreferrer">GitHub</a></span></footer>
+<footer><span>Each entry links to its source and shows when it was checked. Markers are city-level. Borders: Natural Earth. Satellites are schematic, not live.</span><span class="copy">&copy; 2026 Suvinava and contributors &middot; MIT licence &middot; <a class="gh" href="https://github.com/baksho/PhinD" target="_blank" rel="noopener noreferrer">GitHub</a></span></footer>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="logic.js"></script>
