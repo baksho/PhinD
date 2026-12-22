@@ -34,25 +34,13 @@
     <div class="lh"><h2>Layers</h2><button id="allbtn" type="button"></button></div>
     <div id="layers"></div>
     <div id="filters">
-      <div class="mapctl" id="mapctl">
-        <h2>Region</h2>
-        <div class="seg vert" data-axis="y" role="group" aria-label="Region">
-          <span class="pill" aria-hidden="true"></span>
-          <button data-region="europe" aria-pressed="false" data-label="Europe">Europe</button>
-          <button data-region="mena" aria-pressed="false" data-label="Middle East">Middle East</button>
-          <button data-region="na" aria-pressed="false" data-label="North America">North America</button>
-          <button data-region="apac" aria-pressed="false" data-label="Asia Pacific">Asia Pacific</button>
-          <button data-region="all" aria-pressed="true" data-label="All">All</button>
-        </div>
-        <div class="viewrow">
-          <h2>View</h2>
-          <div class="seg" role="group" aria-label="Projection">
-            <span class="pill" aria-hidden="true"></span>
-            <button data-view="2d" aria-pressed="false" data-label="2D">2D</button>
-            <button data-view="3d" aria-pressed="true" data-label="3D">3D</button>
-          </div>
-        </div>
-      </div>
+      <h2>Filters</h2>
+      <label class="fsel">Region<select id="f-region"><option value="all">All regions</option><option value="europe">Europe</option><option value="mena">Middle East</option><option value="na">North America</option><option value="apac">Asia Pacific</option></select></label>
+      <label class="fsel">Country<select id="f-country"><option value="">All countries</option></select></label>
+      <label class="fsel">Type<select id="f-type"><option value="all">All types</option><option value="programme">Doctoral programs</option><option value="position">University positions</option><option value="lab">Research labs</option><option value="conference">Conferences</option><option value="mixed" hidden>Several types</option></select></label>
+      <label class="fsel">Status<select id="f-status"><option value="all">Any status</option><option value="open">Open</option><option value="closed">Closed</option><option value="unknown">No date known</option></select></label>
+      <label class="fsel">Source<select id="f-source"><option value="all">Any source</option><option value="page">Official only</option><option value="search excerpt">Unconfirmed only</option></select></label>
+      <label class="layer" id="satrow"><input type="checkbox" id="f-sats" checked><span>Satellites</span></label>
     </div>
     <h2>Deadline calendar</h2>
     <div id="cal"></div>
@@ -69,6 +57,21 @@
     <div class="viz" id="timeline"></div>
     <div class="viz" id="bars"></div>
     <div class="viz" id="donut"></div>
+    <div class="mapctl" id="mapctl">
+      <div class="seg" role="group" aria-label="Region">
+        <span class="pill" aria-hidden="true"></span>
+        <button data-region="europe" aria-pressed="false" data-label="Europe">Europe</button>
+        <button data-region="mena" aria-pressed="false" data-label="Middle East">Middle East</button>
+        <button data-region="na" aria-pressed="false" data-label="North America">North America</button>
+        <button data-region="apac" aria-pressed="false" data-label="Asia Pacific">Asia Pacific</button>
+        <button data-region="all" aria-pressed="true" data-label="All">All</button>
+      </div>
+      <div class="seg" role="group" aria-label="Projection">
+        <span class="pill" aria-hidden="true"></span>
+        <button data-view="2d" aria-pressed="false" data-label="2D">2D</button>
+        <button data-view="3d" aria-pressed="true" data-label="3D">3D</button>
+      </div>
+    </div>
     <button id="picked" hidden></button>
     <div class="zoom">
       <button id="spin" aria-label="Turn the globe slowly" title="Slow spin" aria-pressed="true">&#8635;</button>

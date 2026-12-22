@@ -18,7 +18,7 @@ const spot = new Map(); // entry -> its place (the middle of nearby entries) and
 const CC = { Argentina: "AR", Australia: "AU", Austria: "AT", Bahrain: "BH", Brazil: "BR", Canada: "CA", Denmark: "DK", Estonia: "EE", Finland: "FI", France: "FR", Germany: "DE", Greece: "GR", "Hong Kong": "HK", Iceland: "IS", Ireland: "IE", Israel: "IL", Italy: "IT", Japan: "JP", Macao: "MO", Netherlands: "NL", "New Zealand": "NZ", Portugal: "PT", Qatar: "QA", "Saudi Arabia": "SA", Singapore: "SG", "South Africa": "ZA", "South Korea": "KR", Sweden: "SE", Switzerland: "CH", Tunisia: "TN", Turkey: "TR", "United Arab Emirates": "AE", "United Kingdom": "GB", "United States of America": "US", Vietnam: "VN", Zambia: "ZM" };
 const REGION_ORDER = { de: 0, eu: 1, mena: 2, na: 3, apac: 4, other: 5 };
 
-const state = { region: "all", country: null, query: "", scope: "all", view: "3d", tab: "programmes", items: [], selected: null, sortKey: "default", sortDesc: false };
+const state = { region: "all", country: null, query: "", scope: "all", view: "3d", sats: true, status: "all", source: "all", tab: "programmes", items: [], selected: null, sortKey: "default", sortDesc: false };
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 const tip = document.getElementById("tip");
@@ -36,9 +36,10 @@ const phaseOf = (() => { const m = new Map(); return (id) => { let v = m.get(id)
 
 const projection = () => {
   if (state.view === "3d") {
+    const top = $("mapctl").offsetHeight + 8; // keep the globe clear of the toggles
     // The globe leaves room all round for the satellite orbits that float above it.
-    return d3.geoOrthographic().scale((Math.min(width, height) / 2 - 8) / (1 + ORBIT_ROOM) * zoom)
-      .rotate([-center[0], -center[1]]).translate([width / 2, height / 2]).clipAngle(90);
+    return d3.geoOrthographic().scale((Math.min(width, height - top) / 2 - 8) / (1 + (state.sats ? ORBIT_ROOM : 0)) * zoom)
+      .rotate([-center[0], -center[1]]).translate([width / 2, (height + top) / 2]).clipAngle(90);
   }
   const base = d3.geoNaturalEarth1().fitExtent([[8, 8], [width - 8, height - 8]], { type: "Sphere" });
   const scale = base.scale() * zoom;
@@ -195,7 +196,7 @@ function draw() {
     ctx.fillStyle = CORE[type];
     ctx.fill();
   }
-  if (state.view === "3d" && motion.ripples) drawSatellites(proj);
+  if (state.view === "3d" && motion.ripples && state.sats) drawSatellites(proj);
   const sel = state.selected && dots.find((d) => d.item === state.selected);
   if (sel) {
     ctx.beginPath();
@@ -418,6 +419,7 @@ function syncFilter() {
   $("picked").hidden = !state.country;
   $("picked").textContent = state.country ? state.country + "  ✕" : "";
   $("picked").setAttribute("aria-label", state.country ? "Clear country: " + state.country : "");
+  syncFilters();
 }
 
 function selectCountry(name) {
@@ -528,7 +530,8 @@ function inSearch(i) {
   const text = [i.name, i.city, i.country, i.area, i.note].join(" ").toLowerCase();
   return words.every((w) => text.includes(w));
 }
-const visible = (i) => inScope(i) && inSearch(i);
+const inFacets = (i) => (state.status === "all" || statusOf(i, Date.now()) === state.status) && (state.source === "all" || i.via === state.source);
+const visible = (i) => inScope(i) && inSearch(i) && inFacets(i);
 const shown = () => state.items.filter((i) => LAYERS[i.type].on && visible(i));
 
 const day = (date, monthOnly) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB",
@@ -543,7 +546,7 @@ function renderLayers() {
     const label = el("label", null, { class: "layer" });
     const input = el("input", null, { type: "checkbox", id: "layer-" + key });
     input.checked = layer.on;
-    input.addEventListener("change", () => { layer.on = input.checked; renderFeed(); redraw(); });
+    input.addEventListener("change", () => { layer.on = input.checked; syncFilters(); renderFeed(); redraw(); });
     const dot = el("span", null, { class: "dot" });
     dot.style.background = layer.color;
     const count = state.items.filter((i) => i.type === key && visible(i)).length;
@@ -552,8 +555,33 @@ function renderLayers() {
   }));
   const all = Object.values(LAYERS).every((l) => l.on);
   $("allbtn").textContent = all ? "Deselect all" : "Select all";
+  syncFilters();
   renderViz();
 }
+// The dropdowns in the left panel show the same state as the toggles, the layer boxes and the country on the map.
+function syncFilters() {
+  const country = $("f-country");
+  const names = [...new Set(state.items.map((i) => i.country))].sort((a, b) => a.localeCompare(b, "en"));
+  if (country.options.length !== names.length + 1) country.replaceChildren(el("option", "All countries", { value: "" }), ...names.map((n) => el("option", n, { value: n })));
+  country.value = state.country || "";
+  $("f-region").value = state.country ? "all" : state.region;
+  const on = Object.entries(LAYERS).filter(([, l]) => l.on).map(([k]) => k);
+  $("f-type").value = on.length === Object.keys(LAYERS).length ? "all" : on.length === 1 ? on[0] : "mixed";
+  $("f-status").value = state.status; $("f-source").value = state.source;
+  for (const [id, off] of [["f-region", $("f-region").value === "all"], ["f-country", !state.country], ["f-type", $("f-type").value === "all"], ["f-status", state.status === "all"], ["f-source", state.source === "all"]]) $(id).classList.toggle("on", !off);
+}
+$("f-region").addEventListener("change", (e) => document.querySelector(`[data-region="${e.target.value}"]`).click());
+$("f-country").addEventListener("change", (e) => { selectCountry(e.target.value || null); if (!e.target.value) goHome(); });
+$("f-type").addEventListener("change", (e) => {
+  for (const [k, l] of Object.entries(LAYERS)) l.on = e.target.value === "all" || e.target.value === k;
+  renderLayers(); renderFeed(); redraw();
+});
+for (const [id, key] of [["f-status", "status"], ["f-source", "source"]]) $(id).addEventListener("change", (e) => {
+  state[key] = e.target.value;
+  state.selected = state.selected && visible(state.selected) ? state.selected : null;
+  renderLayers(); renderFeed(); redraw();
+});
+$("f-sats").addEventListener("change", (e) => { state.sats = e.target.checked; redraw(); });
 $("allbtn").addEventListener("click", () => {
   const on = !Object.values(LAYERS).every((l) => l.on);
   for (const l of Object.values(LAYERS)) l.on = on;
@@ -994,18 +1022,19 @@ function applySearch() {
   renderLayers(); renderFeed(); redraw();
 }
 
+// The round button sits in the header, over the "All" button; opened, the bar spans the region buttons and grows to the left.
 function placeSearch() {
   const hr = searchBox.parentElement.getBoundingClientRect();
-  const map = $("mapwrap").getBoundingClientRect();
+  const seg = document.querySelector("[data-region]").parentElement.getBoundingClientRect();
+  const all = document.querySelector('[data-region="all"]').getBoundingClientRect();
   const title = document.querySelector("h1").getBoundingClientRect();
   const set = (k, v) => searchBox.style.setProperty(k, v + "px");
-  // The round button sits at the map's top right; opened, the bar grows to the left.
-  set("--cl", map.right - 10 - 34 - hr.left);
+  set("--cl", all.left + all.width / 2 - hr.left - 17);
   // Never cover the PhinD name when the bar opens on a narrow screen.
   const name = document.createRange(); name.selectNodeContents(document.querySelector("h1").firstChild);
-  const left = Math.max(map.left + 10, name.getBoundingClientRect().right + 10, map.right - 10 - 520);
+  const left = Math.max(seg.left, name.getBoundingClientRect().right + 10);
   set("--ol", left - hr.left);
-  set("--ow", map.right - 10 - left);
+  set("--ow", seg.right - left);
   set("--top", title.top - hr.top + 11.5 - 17);
   searchBox.classList.add("placed");
 }
