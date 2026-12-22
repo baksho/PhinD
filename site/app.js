@@ -49,25 +49,21 @@ const projection = () => {
 };
 
 // ---------- day and night ----------
-// The point under the sun from the clock: declination from the day of the year, longitude from the UTC time and the equation of time.
-// Good to about a degree, which is plenty for shading.
-function subsolar(ms) {
-  const d = new Date(ms), start = Date.UTC(d.getUTCFullYear(), 0, 0), n = (ms - start) / 86400000;
-  const decl = -23.44 * Math.cos((360 / 365) * (n + 10) * Math.PI / 180);
-  const B = (360 / 365) * (n - 81) * Math.PI / 180;
-  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // minutes
-  const utcH = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
-  let lon = -15 * (utcH - 12 + eot / 60);
-  lon = ((lon + 540) % 360) - 180;
-  return [lon, decl];
+// Same as in the world-monitor map: one disc around the point opposite the sun, darkened evenly with a hard edge.
+// Low-precision solar position, good to about 1 degree.
+function antisolar(date) {
+  const day = date.getTime() / 86400000 + 2440587.5 - 2451545, rad = Math.PI / 180;
+  const gm = (357.529 + 0.98560028 * day) * rad, q = 280.459 + 0.98564736 * day;
+  const l = (q + 1.915 * Math.sin(gm) + 0.02 * Math.sin(2 * gm)) * rad, e = 23.439 * rad;
+  const dec = Math.asin(Math.sin(e) * Math.sin(l)) / rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / rad;
+  const gmst = (280.46061837 + 360.98564736629 * day) % 360;
+  const sunLon = ((ra - gmst) % 360 + 540) % 360 - 180;
+  return [((sunLon + 360) % 360) - 180, -dec];
 }
 function drawNight(g, path) {
-  const [slon, slat] = subsolar(Date.now()), anti = [slon > 0 ? slon - 180 : slon + 180, -slat];
-  // Stacked discs around the point opposite the sun: the edges overlap, so the dusk fades in rather than cutting off.
-  g.fillStyle = "rgba(2,5,14,.09)";
-  for (let r = 66; r <= 108; r += 3) {
-    g.beginPath(); path(d3.geoCircle().center(anti).radius(r).precision(2)()); g.fill();
-  }
+  g.beginPath(); path(d3.geoCircle().center(antisolar(new Date())).radius(90)());
+  g.fillStyle = "rgba(0,0,0,.35)"; g.fill();
 }
 
 let baseCv = null, baseKey = "";
