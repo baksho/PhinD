@@ -93,7 +93,7 @@ def apply(items, results, links_now, state, now_iso):
             changes.append((e["name"], e["status"], new_status))
             e["status"] = new_status
     for k, links in links_now.items():
-        state[k] = sorted(links)[:80]
+        state[k] = sorted(links)[:400]
     return changes, upgraded
 
 
