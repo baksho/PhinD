@@ -1,0 +1,86 @@
+name: Add entry
+description: Add a lab, doctoral programme, position or conference to the map (the owner's entries are added automatically after a check).
+title: "[Add entry] "
+labels: ["add-entry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only entries from the repository owner are added automatically. Everyone else: please open a pull request instead (see the README).
+        The official page is read before the entry goes on the map. If it can't be read, or a date is not on it, the entry is shown as Unconfirmed.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [lab, programme, position, conference]
+    validations: {required: true}
+  - type: input
+    id: name
+    attributes: {label: Name}
+    validations: {required: true}
+  - type: input
+    id: city
+    attributes: {label: City}
+    validations: {required: true}
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: As the map writes it, e.g. Germany, Switzerland, United States of America.
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes:
+      label: Official page
+      description: https link on the organisation's own website.
+    validations: {required: true}
+  - type: textarea
+    id: note
+    attributes:
+      label: Note
+      description: One or two sentences. No email addresses.
+    validations: {required: true}
+  - type: input
+    id: deadline
+    attributes: {label: Deadline, description: "YYYY-MM-DD. Programmes, positions and labs."}
+  - type: input
+    id: deadline_label
+    attributes: {label: Deadline label, description: "For example: Application deadline."}
+  - type: input
+    id: opens
+    attributes: {label: Applications reopen, description: "YYYY-MM-DD"}
+  - type: input
+    id: area
+    attributes: {label: Research area (conference)}
+  - type: input
+    id: start
+    attributes: {label: Conference start, description: "YYYY-MM-DD"}
+  - type: input
+    id: end
+    attributes: {label: Conference end, description: "YYYY-MM-DD"}
+  - type: input
+    id: abstract_deadline
+    attributes: {label: Abstract deadline, description: "YYYY-MM-DD"}
+  - type: input
+    id: paper_deadline
+    attributes: {label: Full paper deadline, description: "YYYY-MM-DD"}
+  - type: dropdown
+    id: tz
+    attributes:
+      label: Time zone of the deadlines
+      options: [Not stated, AoE, ET]
+  - type: input
+    id: region
+    attributes: {label: Region (only if the country is new), description: "de, eu, mena, na, apac or other"}
+  - type: input
+    id: lat
+    attributes: {label: Latitude (only if the city is new)}
+  - type: input
+    id: lon
+    attributes: {label: Longitude (only if the city is new)}
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: The website belongs to the organisation itself (needed when its address is not on the site's list yet)

@@ -1,0 +1,46 @@
+name: Add entry
+
+# Adds one entry from the Owner panel on the site. Only someone with write access to the repository can start it.
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "The entry as JSON (the Owner panel fills this in)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Add the entry
+        env:
+          ENTRY_JSON: ${{ inputs.entry }}
+        run: python tools/add_entry.py
+      - name: Result
+        if: always()
+        run: cat add-result.md >> "$GITHUB_STEP_SUMMARY" || true
+      - run: python -m unittest discover -s tests
+      - run: |
+          git config user.name "phind-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/entries.json tests/test_site.py
+          git commit -m "Add entry from the Owner panel"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - run: gh workflow run deploy.yml --ref main

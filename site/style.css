@@ -209,3 +209,27 @@ footer a.gh { color: var(--accent); text-decoration: none; }
 footer a.gh:hover { text-decoration: underline; }
 h1 .logo { height: 26px; width: auto; vertical-align: middle; }
 .zoom #spin[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+/* Owner panel */
+footer button#ownerbtn { background: none; border: 0; padding: 0; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
+footer button#ownerbtn:hover { color: var(--accent); }
+#ownerdlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 14px 16px; }
+#ownerdlg::backdrop { background: #000a; }
+#ownerdlg .ohead { display: flex; justify-content: space-between; align-items: center; }
+#ownerdlg .ohead h2 { margin: 0; font-size: 13px; }
+#ownerdlg .dim, #ownerdlg small.dim { color: var(--dim); }
+#ownerdlg small { display: block; margin-top: 2px; }
+#ownerdlg .orow { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+#ownerdlg .orow > label { flex: 1 1 140px; }
+#ownerdlg input, #ownerdlg select, #ownerdlg textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 5px 7px; color-scheme: dark; }
+#ownerdlg input[type="checkbox"] { width: auto; }
+#ownerdlg #otoken { flex: 1 1 220px; width: auto; }
+#ownerdlg label.of { display: block; margin: 7px 0; }
+#ownerdlg label.of > span { display: block; color: var(--dim); font-size: 11px; margin-bottom: 2px; }
+#ownerdlg .ogeo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#ownerdlg label.oc { display: block; margin: 8px 0; color: var(--dim); font-size: 11px; }
+#ownerdlg form button[type="submit"], #ownerdlg > button { margin-top: 6px; }
+#ownerdlg #omsg { min-height: 1.4em; margin: 10px 0 0; color: var(--accent); }
+#ownerdlg #omsg.bad { color: #ffb454; }
+#ownerdlg [hidden] { display: none !important; }
+#ownerdlg a { color: var(--accent); }

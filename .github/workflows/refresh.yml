@@ -1,0 +1,59 @@
+name: Weekly check
+
+# Re-reads every entry's official page, re-dates what it could verify, and opens an issue with what needs a look.
+# Runs every Monday, and on demand (Actions tab, or the Owner panel on the site).
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+# One job at a time may write the data file.
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python tools/refresh.py --report report.md
+      # Nothing is committed unless the site's own tests still pass.
+      - run: python -m unittest discover -s tests
+      - id: commit
+        run: |
+          git config user.name "phind-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/entries.json tools/state/links.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Weekly check: re-dated verified entries"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A push made with the workflow token does not start other workflows, so ask for the deploy directly.
+      - if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main
+      - name: Open the report as an issue
+        run: |
+          gh label create weekly-check --color 5ec8ff --description "Result of the weekly check" 2>/dev/null || true
+          for n in $(gh issue list --label weekly-check --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Superseded by the next check."
+          done
+          gh issue create --title "Weekly check $(date -u +%F)" --label weekly-check --body-file report.md
+      - name: Show the report in the run summary
+        if: always()
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY" || true

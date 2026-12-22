@@ -1,0 +1,48 @@
+name: Add entry from an issue
+
+# The 'Add entry' issue form. Only issues opened by the repository owner are processed.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: startsWith(github.event.issue.title, '[Add entry]') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - id: add
+        continue-on-error: true
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python tools/add_entry.py
+      - if: steps.add.outcome == 'failure'
+        run: |
+          gh issue comment "$ISSUE" --body-file add-result.md
+          exit 1
+      - run: python -m unittest discover -s tests
+      - run: |
+          git config user.name "phind-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/entries.json tests/test_site.py
+          git commit -m "Add entry from issue #$ISSUE"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - run: gh workflow run deploy.yml --ref main
+      - run: gh issue close "$ISSUE" --comment "$(cat add-result.md)"

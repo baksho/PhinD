@@ -48,15 +48,45 @@ date, and a `via` field: `page` (the official page was opened and read, shown as
 `search excerpt` (only an excerpt was seen, shown as **Unconfirmed**). Where a date is not known the
 site says N/A instead of guessing. Lab entries only record that the official site was reachable.
 
-Nothing updates automatically, and this is a partial list, not a survey of every lab.
-Always check the source page before you apply.
+A weekly job re-reads every source page (see [Kept fresh](#kept-fresh)), but this is a partial list,
+not a survey of every lab. Always check the source page before you apply.
+
+## Kept fresh
+
+A GitHub Action (`.github/workflows/refresh.yml`) runs every Monday and on demand. For every entry it fetches the
+official page and:
+
+- **re-dates it** (`checked` = today) only if the page was read and every upcoming deadline of the entry is still written on it;
+- **confirms it** (`Unconfirmed` becomes `Official`) when those deadlines are on the page;
+- **closes it** when a deadline has passed, the same rule the site applies.
+
+It never rewrites a deadline. Everything else goes into a weekly issue, `Weekly check <date>`, for a person to decide:
+pages that are unreachable, blocked or moved, deadlines it can no longer find, dates that sit next to words like
+*deadline* or *submission* and are not on the entry yet, and new links about positions, calls or deadlines on the pages we track.
+It does not search the open web, so a lab or conference we do not track yet will not show up by itself.
+Nothing is committed unless the site's tests still pass.
+
+### Owner tools
+
+Only for the repository owner. Anyone can see the code, but nothing works without a GitHub token for this repository.
+
+- **On the site:** open it once with `#owner` in the address (`…/PhinD/#owner`). An *Owner* link appears in the footer of that browser.
+  Paste a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository only, with
+  *Actions: read and write*. It is kept in that tab only and sent only to `api.github.com`. *Check everything now*
+  starts the weekly job; *Add an entry* sends the form to the `Add entry` workflow, which validates it, reads the official page,
+  commits and redeploys.
+- **On GitHub:** *Actions, Weekly check, Run workflow* refreshes now. The *Add entry* issue form does the same as the panel;
+  it is processed only when the repository owner opens it.
+
+An entry added this way is marked **Official** only if its page could be read and its dates are on it, otherwise **Unconfirmed**.
+A website address that is new to the map needs your confirmation that it belongs to the organisation itself.
 
 ## Contribute
 
 Found a missing lab, a wrong date or a new call? Open an issue or a pull request.
 
 1. Add or fix an entry in `site/data/entries.json`, with its official `source` link and today's date in `checked`.
-2. Run `python -m unittest discover -s tests`. The tests check required fields, dates, countries and that sources are official hosts.
+2. Run `python -m unittest discover -s tests`. The tests check required fields, dates, countries, that sources are official hosts, and the check and add tools.
 3. Open a pull request.
 
 Please do not add email addresses or personal details.
