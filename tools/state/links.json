@@ -414,7 +414,20 @@
   "https://facctconference.org/2027/cfp.html",
   "https://facctconference.org/nominate.html"
  ],
- "fau-mad": [],
+ "fau-mad": [
+  "https://www.fau.eu/for-researchers-and-teaching-staff/",
+  "https://www.mad.tf.fau.de/2025/04/01/new-publication-perception-and-evaluation-of-a-knowledge-transfer-concept-in-a-digital-health-application-for-patients-with-heart-failure-mixed-methods-study/",
+  "https://www.mad.tf.fau.de/lab/job-offers/",
+  "https://www.mad.tf.fau.de/lab/phd-gallery/",
+  "https://www.mad.tf.fau.de/research/projects/applications-of-biomechanical-simulations/cnn-based-estimation-of-sagittal-plane-walking-and-running-biomechanics/",
+  "https://www.mad.tf.fau.de/research/projects/applications-of-biomechanical-simulations/imu-based-biomechanical-gait-analysis/",
+  "https://www.mad.tf.fau.de/research/projects/applications-of-biomechanical-simulations/imu-based-motion-compensation-in-ct/",
+  "https://www.mad.tf.fau.de/research/projects/applications-of-biomechanical-simulations/virtual-footwear-design/",
+  "https://www.mad.tf.fau.de/research/projects/applications-of-deep-learning-for-signal-analysis/",
+  "https://www.mad.tf.fau.de/research/projects/digitale-gesundheitsanwendung-zur-therapie-von-inkontinenzpatienten/",
+  "https://www.mad.tf.fau.de/research/projects/efi-moves/synchronized-sensor-insoles-for-home-monitoring-applications/",
+  "https://www.mad.tf.fau.de/teaching/studenttheses/"
+ ],
  "fcai": [
   "https://fcai.fi/news/2023/8/15/fcai-gave-me-the-freedom-to-shape-my-career",
   "https://fcai.fi/open-positions"
