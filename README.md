@@ -16,7 +16,7 @@ every entry linked to its official page and stamped with the day it was checked.
 ![Vanilla JS](https://img.shields.io/badge/vanilla-JS-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff6b9d?style=flat-square)
 
-<img src="docs/portal-globe.png" alt="PhinD: a 3D globe of PhD programmes, labs and conferences with a deadline calendar" width="100%">
+<img src="docs/portal-globe.png?v=2" alt="PhinD: a 3D globe of PhD programmes, labs and conferences with a deadline calendar" width="100%">
 
 </div>
 
@@ -39,7 +39,7 @@ is open near you, and what closes next.
 - **Search** across names, cities, countries and areas.
 
 <p align="center">
-  <img src="docs/portal-hover.png" alt="Hovering a conference dot opens a card with deadlines and a link to the official site" width="85%">
+  <img src="docs/portal-hover.png?v=2" alt="Hovering a conference dot opens a card with deadlines and a link to the official site" width="85%">
 </p>
 
 ## How it stays honest
