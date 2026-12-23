@@ -35,7 +35,7 @@ is open near you, and what closes next.
 - **Hover a dot** for a card with the key facts and a link to the official site.
 - **A living globe**: it turns slowly, glows at the rim, and each light ripples. The night side is shaded from the real clock, and a handful of schematic satellites (ISS, Tiangong, Hubble, a sun-synchronous one, and Starlink-, GPS- and geostationary-style groups) circle on their own orbit lines, lifted clear of the globe. Inclinations and periods are real, heights are exaggerated and start positions arbitrary, so it is not a live track. A Satellites checkbox in the left panel hides them, and dropdown filters there (region, country, type, status, source) pick which dots show.
 - **Floating widgets**: next 90 days, entries by country, PhD calls status. Drag them, resize them.
-- **Right-panel tabs**: Doctoral programs, PhD Positions (university job postings such as research-assistant and doctoral posts), Deadlines, Labs and Conferences. Position entries come from the university's own job page, not from job boards or LinkedIn.
+- **Right-panel tabs**: Doctoral Programs, PhD Positions (university job postings such as research-assistant and doctoral posts), Deadlines, Labs and Conferences. Position entries come from the university's own job page, not from job boards or LinkedIn.
 - **Search** across names, cities, countries and areas.
 
 <p align="center">
