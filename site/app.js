@@ -605,17 +605,34 @@ function confCompare(a, b) {
   return dir * (a.start || "").localeCompare(b.start || "") || byName;
 }
 
+// Sorting for the Deadlines and PhD Positions lists; rows without a date always come last.
+const SORTS = {
+  conferences: [["default", "Default"], ["name", "Name"], ["date", "Date"]],
+  positions: [["default", "Default"], ["name", "Name"], ["date", "Deadline"], ["place", "Location"]],
+  deadlines: [["default", "Default"], ["name", "Name"], ["date", "Date"], ["place", "Location"]],
+};
+function rowCompare(a, b) {
+  const dir = state.sortDesc ? -1 : 1, byName = a.item.name.localeCompare(b.item.name, "en", { numeric: true });
+  if (state.sortKey === "name") return dir * byName;
+  if (state.sortKey === "place") return dir * (a.item.city.localeCompare(b.item.city, "en") || a.item.country.localeCompare(b.item.country, "en")) || byName;
+  const da = a.date || a.item.deadline || "", db = b.date || b.item.deadline || "";
+  if (!da !== !db) return da ? -1 : 1;
+  return dir * da.localeCompare(db) || byName;
+}
+const sortRows = (rows) => (state.sortKey === "default" ? rows : rows.sort(rowCompare));
+
 function feedRows() {
   const items = shown().sort((a, b) => REGION_ORDER[a.region] - REGION_ORDER[b.region]);
-  if (state.tab === "deadlines") return upcoming(items, Date.now());
+  if (state.tab === "deadlines") return sortRows(upcoming(items, Date.now()));
   const types = { programmes: ["programme"], positions: ["position"], labs: ["lab"], conferences: ["conference"] }[state.tab];
   const rank = { open: 0, unknown: 1, closed: 2 };
-  return items.filter((i) => types.includes(i.type))
+  const rows = items.filter((i) => types.includes(i.type))
     .sort((a, b) => state.tab === "conferences" && state.sortKey !== "default" ? confCompare(a, b)
       : REGION_ORDER[a.region] - REGION_ORDER[b.region] || rank[statusOf(a, Date.now())] - rank[statusOf(b, Date.now())]
       || (a.type === "conference" ? nextDate(a).localeCompare(nextDate(b)) || (a.start || "9999").localeCompare(b.start || "9999")
         : (a.deadline || "9999").localeCompare(b.deadline || "9999")))
     .map((item) => ({ item }));
+  return state.tab === "positions" ? sortRows(rows) : rows;
 }
 
 const STATUS_TEXT = { open: "open", closed: "closed", unknown: "not stated" };
@@ -706,9 +723,20 @@ function conferenceCard(item, due) {
   return li;
 }
 
+let sortFor = "";
+function setSortBar() {
+  const options = SORTS[state.tab];
+  $("sortbar").hidden = !options;
+  if (!options || sortFor === state.tab) return;
+  sortFor = state.tab;
+  if (!options.some(([k]) => k === state.sortKey)) state.sortKey = "default";
+  $("sortkey").replaceChildren(...options.map(([k, label]) => el("option", label, { value: k })));
+  $("sortkey").value = state.sortKey;
+}
+
 function renderFeed() {
   for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === state.tab);
-  $("sortbar").hidden = state.tab !== "conferences";
+  setSortBar();
   let selectedNode = null;
   const nodes = feedRows().map(({ item, date, what }) => {
     if (item.type === "conference" || item.type === "position" || date) {
