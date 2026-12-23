@@ -175,6 +175,10 @@ header { position: relative; }
 #feed .confname, #dotcard .confname { color: #38d4ff; font-weight: 700; font-size: 14px; text-decoration: none; align-self: flex-start; transition: text-shadow .15s; }
 #feed .confname:hover, #dotcard .confname:hover { color: #38d4ff; text-shadow: 0 0 6px #38d4ff, 0 0 14px #38d4ffaa; }
 .venue { color: var(--dim); }
+.psum { margin: 2px 0; }
+.pdetail { color: var(--dim); font-size: 11px; }
+#dotcard.pos { width: 330px; }
+#dotcard .psum { color: var(--text); font-size: 12px; }
 .area { font-style: italic; }
 .extra { color: var(--dim); }
 .srow { display: flex; align-items: center; gap: 8px; margin-top: 4px; }

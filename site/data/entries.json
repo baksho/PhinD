@@ -139,13 +139,21 @@
   "name": "UCL studentship in Foundational AI",
   "city": "London",
   "status": "open",
-  "note": "Supervisor Dr Sattar Vakili. The page states there is no closing date; open until filled.",
+  "note": "Fully funded four-year PhD on foundations of AI: reinforcement learning, intelligent data collection, and generative and foundation models, with applications in communications, engineering and science. Pairs rigorous mathematics with computational experiments; the exact focus is set with the chosen candidate.",
   "source": "https://www.ucl.ac.uk/engineering/fully-funded-phd-studentship-foundational-ai",
   "checked": "2026-12-22",
   "via": "page",
   "lon": -0.13,
   "lat": 51.52,
-  "country": "United Kingdom"
+  "country": "United Kingdom",
+  "supervisor": "Dr Sattar Vakili",
+  "deadline_text": "Open until filled",
+  "details": [
+   "Department: Electronic and Electrical Engineering, UCL",
+   "Funding: UK home tuition fees plus a stipend of GBP 23,805 a year (2026/27)",
+   "Eligibility: UK Master's, or at least an upper second-class Bachelor's, in a quantitative field",
+   "Start: not stated"
+  ]
  },
  {
   "id": "ista",
@@ -2534,15 +2542,22 @@
   "name": "DFKI: Researcher, Agentic AI for Intelligent User Interfaces",
   "city": "Oldenburg",
   "status": "open",
-  "note": "Researcher post (m/f/d/x) in the Interactive Machine Learning department, DFKI Oldenburg. It is a 24-month research job open to Master's and PhD graduates, not a formal PhD programme; the page lists pursuing a PhD as a benefit. Ref. 11438-2026.",
+  "note": "Researcher post (m/f/d/x) in the Interactive Machine Learning department, DFKI Oldenburg. A 24-month research job open to Master's and PhD graduates, involving generative AI, agentic AI, explainable AI and large multimodal and foundation models. Application contexts include healthcare and clinical decision support, public administration, industrial assistance systems and trustworthy AI methods.",
   "source": "https://jobs.dfki.de/en/vacancy/researcher-agentic-ai-for-intelligent-user-interfaces-m-f-d-x-202612-623805.html",
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "via": "page",
   "deadline": "2027-01-10",
   "deadline_label": "Application deadline",
   "lon": 8.21,
   "lat": 53.14,
-  "country": "Germany"
+  "country": "Germany",
+  "supervisor": "Dr.-Ing. Michael Barz",
+  "details": [
+   "Employer: DFKI, Interactive Machine Learning department (team led by Prof. Sonntag)",
+   "Contract: 24 months, temporary, full or part time",
+   "Start: earliest possible date, stated by the applicant",
+   "Reference: 11438-2026"
+  ]
  },
  {
   "id": "dfki-iml",
@@ -3256,15 +3271,23 @@
   "name": "KTH: Doctoral student in learning and adaptation in artificial neural networks",
   "city": "Stockholm",
   "status": "open",
-  "note": "Four-year doctoral position in Professor Atsuto Maki's group, School of EECS. It studies how networks acquire and adapt knowledge over time, including continual and self-supervised learning for computer vision. Includes at least one year at the University of Tokyo. Start June 2027, by agreement, no later than 30 June.",
+  "note": "Doctoral position on how neural networks gain new knowledge over time without losing earlier abilities, including an evolution-inspired view of how internal representations form and persist. Combines theory and experiments, possibly in continual or self-supervised computer vision. Includes at least one year of research at the University of Tokyo.",
   "source": "https://www.kth.se/lediga-jobb/992140?l=en",
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "via": "page",
   "deadline": "2027-01-29",
   "deadline_label": "Last application date",
   "lon": 18.07,
   "lat": 59.35,
-  "country": "Sweden"
+  "country": "Sweden",
+  "supervisor": "Prof. Atsuto Maki",
+  "details": [
+   "Department: School of Electrical Engineering and Computer Science, KTH",
+   "Contract: full time, up to four years of doctoral study in total",
+   "Start: June 2027 by agreement, no later than 30 June",
+   "Closes: midnight CET",
+   "Reference: PA-2026-3971"
+  ]
  },
  {
   "id": "rug-responsible-ai",
@@ -3273,7 +3296,7 @@
   "name": "University of Groningen: PhD position in Responsible AI",
   "city": "Groningen",
   "status": "open",
-  "note": "Fully funded 4-year PhD in the Multi-Agent Systems Group, Faculty of Science and Engineering. Topics include fairness, explainable AI, human-AI collaboration and human oversight of high-risk AI decisions. The page states no start date. Closes 23:59 Dutch local time.",
+  "note": "Independent PhD research in Responsible AI, with the topic shaped around the candidate's interests. Possible areas are fairness, explainable AI, human-AI collaboration and human oversight of high-risk AI decisions, using empirical or theoretical methods, or both.",
   "source": "https://werkenbij.rug.nl/vacature/phd-position-in-responsible-ai-2649/",
   "checked": "2026-12-22",
   "via": "page",
@@ -3281,7 +3304,15 @@
   "deadline_label": "Application deadline",
   "lon": 6.57,
   "lat": 53.22,
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "supervisor": "Dr. Jakob Schoeffer",
+  "details": [
+   "Group: Multi-Agent Systems Group, AI Department, Faculty of Science and Engineering",
+   "Contract: 1.0 FTE, one year first, then three more (four in total)",
+   "Pay: EUR 3,204 to 4,051 gross per month",
+   "Start: not stated",
+   "Closes: 23:59 Dutch time"
+  ]
  },
  {
   "id": "rug-agentic-ai",
@@ -3289,14 +3320,22 @@
   "region": "eu",
   "name": "University of Groningen: PhD position, trustworthy and adaptive agentic AI systems",
   "city": "Groningen",
-  "status": "unknown",
-  "note": "PhD position supervised by Dr. Qing Li on trustworthy and adaptive agentic AI systems, listed on the group's openings page as open until filled. Only a search excerpt of that page was read, so confirm the details and that it is still open.",
+  "status": "open",
+  "note": "Fully funded four-year PhD on AI agents that plan, reason and keep learning in changing environments. Covers multi-step planning under uncertainty, safety and alignment with human values in high-stakes settings, and continual learning that avoids forgetting earlier skills.",
   "source": "https://ml.ai.rug.nl/nl/about/openings/phd-trustworthy-agentic-ai-2026",
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "via": "search excerpt",
   "lon": 6.57,
   "lat": 53.22,
-  "country": "Netherlands"
+  "country": "Netherlands",
+  "supervisor": "Dr. Qing Li",
+  "deadline_text": "Open until filled",
+  "details": [
+   "Group: Machine Learning Group, Bernoulli Institute",
+   "Contract: four years, fully funded",
+   "Start: not stated",
+   "Unconfirmed: the age of the page copy read is unknown"
+  ]
  },
  {
   "id": "bamberg-xai-doctoral",
@@ -3305,12 +3344,20 @@
   "name": "University of Bamberg: Doctoral student or postdoc, Explainable Machine Learning",
   "city": "Bamberg",
   "status": "open",
-  "note": "Chair of Explainable Machine Learning (Prof. Christian Ledig), TV-L E13. Start 1 March 2027. Applications received until 20 December 2026 are reviewed by 31 December 2026; after that they are reviewed until the position is filled. Topics: reliable, data-efficient ML for medical imaging and healthcare.",
+  "note": "Doctoral or postdoctoral post at the Chair of Explainable Machine Learning, on reliable, data-efficient machine learning for medical imaging and healthcare. Applications received by 20 Dec 2026 are reviewed by 31 Dec; later ones are reviewed until the post is filled.",
   "source": "https://www.uni-bamberg.de/fileadmin/xai/open_positions/2026/xAI_jobposting_englisch_postdoc-phd_20261117.pdf",
   "checked": "2026-12-22",
   "via": "page",
   "lon": 10.89,
   "lat": 49.89,
-  "country": "Germany"
+  "country": "Germany",
+  "supervisor": "Prof. Christian Ledig",
+  "deadline_text": "Open until filled",
+  "details": [
+   "Employer: University of Bamberg, Chair of Explainable Machine Learning",
+   "Pay: TV-L E13",
+   "Start: 1 March 2027",
+   "First review round: applications received until 20 Dec 2026"
+  ]
  }
 ]

@@ -651,7 +651,10 @@ function deadlineLine(item, kind) {
 function statusRow(item) {
   const s = statusOf(item, Date.now()), row = el("div", null, { class: "srow" });
   if (s !== "closed") row.append(el("span", null, { class: "lamp " + s }));
-  row.append(el("span", { open: "Submission open", unknown: "Submission not started", closed: "Submission closed" }[s], { class: "sbox " + s }));
+  const words = item.type === "position"
+    ? { open: "Application open", unknown: "Status not confirmed", closed: "Application closed" }
+    : { open: "Submission open", unknown: "Submission not started", closed: "Submission closed" };
+  row.append(el("span", words[s], { class: "sbox " + s }));
   return row;
 }
 const linkTo = (item, text, cls) => el("a", text, { href: item.source, target: "_blank", rel: "noopener noreferrer", ...(cls ? { class: cls } : {}) });
@@ -673,9 +676,23 @@ function conferenceLines(item, extras) {
   return lines;
 }
 
+// PhD Positions: same layout as a conference, with a supervisor, a summary and one application deadline.
+function positionLines(item, full) {
+  const lines = [
+    el("div", venueText(item), { class: "venue" }),
+    el("div", `Supervisor: ${item.supervisor || "N/A"}`),
+    el("div", item.note, { class: "psum" }),
+    el("div", `Application deadline: ${item.deadline ? dmy(item.deadline) : item.deadline_text || "N/A"}`),
+  ];
+  if (full) for (const text of item.details || []) lines.splice(lines.length - 1, 0, el("div", text, { class: "pdetail" }));
+  lines.push(statusRow(item));
+  return lines;
+}
+
 function conferenceCard(item) {
+  const isPos = item.type === "position";
   const li = el("li", null, { class: "conf" });
-  li.append(linkTo(item, item.name, "confname"), ...conferenceLines(item, false));
+  li.append(linkTo(item, item.name, "confname"), ...(isPos ? positionLines(item, false) : conferenceLines(item, false)));
   const meta = el("div", null, { class: "meta" });
   meta.append(el("span", `Checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
   const button = el("button", "Show", { "aria-label": "Show on map and calendar: " + item.name });
@@ -691,7 +708,7 @@ function renderFeed() {
   $("sortbar").hidden = state.tab !== "conferences";
   let selectedNode = null;
   const nodes = feedRows().map(({ item, date, what }) => {
-    if (item.type === "conference" && !date) {
+    if ((item.type === "conference" || item.type === "position") && !date) {
       const card = conferenceCard(item);
       if (item === state.selected) { card.classList.add("sel"); selectedNode = card; }
       return card;
@@ -742,8 +759,11 @@ function showDotCard(dot) {
     const nodes = [];
     const swatch = el("span", null, { class: "dot" });
     swatch.style.background = LAYERS[item.type].color;
+    dotcard.classList.toggle("pos", item.type === "position");
     if (item.type === "conference") {
       nodes.push(linkTo(item, item.name, "confname"), ...conferenceLines(item, true));
+    } else if (item.type === "position") {
+      nodes.push(linkTo(item, item.name, "confname"), ...positionLines(item, true));
     } else {
       nodes.push(el("div", null, { class: "ctitle" }), el("div", `${item.city}${CC[item.country] ? ", " + CC[item.country] : ""}`, { class: "venue" }));
       nodes[0].append(swatch, el("b", item.name));
