@@ -651,7 +651,7 @@ function deadlineLine(item, kind) {
 function statusRow(item) {
   const s = statusOf(item, Date.now()), row = el("div", null, { class: "srow" });
   if (s !== "closed") row.append(el("span", null, { class: "lamp " + s }));
-  const words = item.type === "position"
+  const words = item.type !== "conference"
     ? { open: "Application open", unknown: "Status not confirmed", closed: "Application closed" }
     : { open: "Submission open", unknown: "Submission not started", closed: "Submission closed" };
   row.append(el("span", words[s], { class: "sbox " + s }));
@@ -689,10 +689,13 @@ function positionLines(item, full) {
   return lines;
 }
 
-function conferenceCard(item) {
+function conferenceCard(item, due) {
   const isPos = item.type === "position";
   const li = el("li", null, { class: "conf" });
-  li.append(linkTo(item, item.name, "confname"), ...(isPos ? positionLines(item, false) : conferenceLines(item, false)));
+  // In the Deadlines tab a card shows one dated line instead of the full set.
+  const lines = due ? [el("div", venueText(item), { class: "venue" }), el("div", `${due.what}: ${day(due.date, item.month_only)}`), statusRow(item)]
+    : isPos ? positionLines(item, false) : conferenceLines(item, false);
+  li.append(linkTo(item, item.name, "confname"), ...lines);
   const meta = el("div", null, { class: "meta" });
   meta.append(el("span", `Checked ${day(item.checked)}, ${item.via === "page" ? "Official" : "Unconfirmed"}`));
   const button = el("button", "Show", { "aria-label": "Show on map and calendar: " + item.name });
@@ -708,8 +711,8 @@ function renderFeed() {
   $("sortbar").hidden = state.tab !== "conferences";
   let selectedNode = null;
   const nodes = feedRows().map(({ item, date, what }) => {
-    if ((item.type === "conference" || item.type === "position") && !date) {
-      const card = conferenceCard(item);
+    if (item.type === "conference" || item.type === "position" || date) {
+      const card = conferenceCard(item, date ? { date, what } : null);
       if (item === state.selected) { card.classList.add("sel"); selectedNode = card; }
       return card;
     }
