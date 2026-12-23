@@ -139,7 +139,7 @@
   "name": "UCL studentship in Foundational AI",
   "city": "London",
   "status": "open",
-  "note": "Fully funded four-year PhD on foundations of AI: reinforcement learning, intelligent data collection, and generative and foundation models, with applications in communications, engineering and science. Pairs rigorous mathematics with computational experiments; the exact focus is set with the chosen candidate.",
+  "note": "PhD on foundations of AI: reinforcement learning, intelligent data collection, and generative and foundation models, with applications in communications, engineering and science. Pairs rigorous mathematics with computational experiments; the exact focus is set with the chosen candidate.",
   "source": "https://www.ucl.ac.uk/engineering/fully-funded-phd-studentship-foundational-ai",
   "checked": "2026-12-22",
   "via": "page",
@@ -3321,7 +3321,7 @@
   "name": "University of Groningen: PhD position, trustworthy and adaptive agentic AI systems",
   "city": "Groningen",
   "status": "open",
-  "note": "Fully funded four-year PhD on AI agents that plan, reason and keep learning in changing environments. Covers multi-step planning under uncertainty, safety and alignment with human values in high-stakes settings, and continual learning that avoids forgetting earlier skills.",
+  "note": "PhD on AI agents that plan, reason and keep learning in changing environments. Covers multi-step planning under uncertainty, safety and alignment with human values in high-stakes settings, and continual learning that avoids forgetting earlier skills.",
   "source": "https://ml.ai.rug.nl/nl/about/openings/phd-trustworthy-agentic-ai-2026",
   "checked": "2026-12-23",
   "via": "search excerpt",
@@ -3344,7 +3344,7 @@
   "name": "University of Bamberg: Doctoral student or postdoc, Explainable Machine Learning",
   "city": "Bamberg",
   "status": "open",
-  "note": "Doctoral or postdoctoral post at the Chair of Explainable Machine Learning, on reliable, data-efficient machine learning for medical imaging and healthcare. Applications received by 20 Dec 2026 are reviewed by 31 Dec; later ones are reviewed until the post is filled.",
+  "note": "Doctoral or postdoctoral post at the Chair of Explainable Machine Learning, on reliable, data-efficient machine learning for medical imaging and healthcare.",
   "source": "https://www.uni-bamberg.de/fileadmin/xai/open_positions/2026/xAI_jobposting_englisch_postdoc-phd_20261117.pdf",
   "checked": "2026-12-22",
   "via": "page",
@@ -3357,7 +3357,7 @@
    "Employer: University of Bamberg, Chair of Explainable Machine Learning",
    "Pay: TV-L E13",
    "Start: 1 March 2027",
-   "First review round: applications received until 20 Dec 2026"
+   "Review: applications received by 20 Dec 2026 are reviewed by 31 Dec; later ones are reviewed until the post is filled"
   ]
  }
 ]
